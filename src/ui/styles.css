@@ -1100,9 +1100,52 @@ code {
 
 /* --------------------------------------------------------------- results */
 
+/* Le titre et son chrono à gauche, les boutons à droite. */
+.fin-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.fin-titre {
+  gap: 12px;
+  flex: none;
+}
+
+.fin-titre h2 {
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.fin-rapport {
+  margin-top: 18px;
+}
+
 .podium {
   display: grid;
   gap: 10px;
+}
+
+.podium-score {
+  font-size: 28px;
+}
+
+/* Détail par joueur : le plateau et son décompte côte à côte. */
+.fin-detail {
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.fin-detail-plateau {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+.fin-detail-score {
+  flex: 1 1 200px;
+  min-width: 180px;
 }
 
 .podium-row {
@@ -1767,6 +1810,16 @@ button.mission-card.selected {
 
 .variant-field span {
   font-size: 12px;
+}
+
+/* Le choix de la carte missions : ses noms sont longs (« Mission 13 — …»). */
+.variant-field.carte-choix {
+  max-width: 360px;
+}
+
+.carte-choix-apercu {
+  margin: 2px 0 4px 9px;
+  max-width: 360px;
 }
 
 /* bouton de remise à zéro des variantes */

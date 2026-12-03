@@ -900,16 +900,18 @@ export const CARDS: MissionCard[] = TOUTES_LES_CARTES.filter((c) => !RETIREES.ha
 //
 // Ce qui change, d'après les décisions de la liste « Mécaniques » :
 //  - Chemins de 4 / 5 / 6 Tuiles : +4 / +5 / +6, chemins d'exactement 4, 5, 6 ;
+//  - Cinq Couleurs : exactement 5 couleurs, plus de cumul avec Six couleurs ;
 //  - Plus Grand Chemin : +8, égalité +4 ;
 //  - 2 Chemins d'une même Couleur : 2 chemins au lieu de 3, +10 ;
 //  - Le Plus de Zones Noires : le bonus va à celui qui en a le PLUS ;
-//  - Couleur Interdite : elle ne forme plus de chemins et ne compte pour
-//    aucune autre carte — ni Plus Grand Chemin, ni Mort Subite, ni Bord de
-//    Couleur Identique — et coûte 2 points même quand le noir devient positif ;
-//  - Mort Subite : chemin de 9 ou 10 tuiles ;
-//  - Par les angles et Encerclement sont retirées ;
-//  - 4 Couleurs du Plateau, nouvelle, seulement avec les Bords 4 Couleurs ;
-//  - les autres changent de nom, pas de règle.
+//  - Mort Subite : chemin de 9 tuiles, 10 au choix ;
+//  - Couleur Interdite et Enfermement sont retirées ; Par les angles prend
+//    la place de la mission 16 (réunion du 2 décembre 2026) ;
+//  - 4 Couleurs du Plateau, nouvelle, seulement avec les Bords 4 Couleurs.
+//
+// Chaque carte porte son nom complet de la liste : « Mission 01 — Chemins de
+// 4 Tuiles (+4) ». La variante Couleur Interdite, elle, existe toujours : une
+// couleur interdite ne compte pour aucune carte v2.
 
 function carteDeBase(id: string): MissionCard {
   const c = TOUTES_LES_CARTES.find((x) => x.id === id)
@@ -917,9 +919,29 @@ function carteDeBase(id: string): MissionCard {
   return c
 }
 
+/**
+ * Nom complet d'une carte v2, comme dans la liste : son numéro, son nom, sa
+ * valeur. Une valeur qui n'est pas un nombre de points (« FIN » de la Mort
+ * subite) ne se met pas entre parenthèses.
+ */
+export function nomCompletV2(numero: string, nom: string, badge?: string): string {
+  const valeur = badge && /^[+−×-]/.test(badge) ? ` (${badge})` : ''
+  return `Mission ${numero} — ${nom}${valeur}`
+}
+
 /** Une carte v2 reprend une carte de la boîte, sous un autre nom ou un autre barème. */
-function v2(id: string, surcharge: Partial<MissionCard> & { name: string }): MissionCard {
-  return { ...carteDeBase(id), ...surcharge, id: `v2-${id}`, base: id }
+function v2(
+  id: string,
+  numero: string,
+  surcharge: Partial<MissionCard> & { name: string },
+): MissionCard {
+  const carte = { ...carteDeBase(id), ...surcharge, id: `v2-${id}`, base: id }
+  return { ...carte, name: nomCompletV2(numero, surcharge.name, carte.badge) }
+}
+
+/** Couleurs qui marquent des points sur le plateau. */
+function couleursQuiMarquent(ctx: CardContext): number {
+  return new Set(paths(ctx).map((z) => z.color)).size
 }
 
 /** Couleurs interdites du joueur : elles ne forment pas de chemins (Dév v2). */
@@ -939,7 +961,7 @@ function plusLongDeCouleur(zones: Zone[], couleur: Color, minSpan: number): numb
 }
 
 export const CARTES_V2: MissionCard[] = [
-  v2('exact-4', {
+  v2('exact-4', '01', {
     name: 'Chemins de 4 Tuiles',
     badge: '+4',
     text: '+4 points pour chaque chemin composé d’exactement 4 tuiles.',
@@ -948,7 +970,7 @@ export const CARTES_V2: MissionCard[] = [
       return { points: n * 4, detail: plural(n, 'chemin') + ' de 4 tuiles' }
     },
   }),
-  v2('exact-5', {
+  v2('exact-5', '02', {
     name: 'Chemin de 5 Tuiles',
     badge: '+5',
     text: '+5 points pour chaque chemin composé d’exactement 5 tuiles.',
@@ -957,8 +979,8 @@ export const CARTES_V2: MissionCard[] = [
       return { points: n * 5, detail: plural(n, 'chemin') + ' de 5 tuiles' }
     },
   }),
-  v2('long-6', {
-    name: 'Chemin de 6+ Tuiles',
+  v2('long-6', '03', {
+    name: 'Chemin de 6 Tuiles',
     badge: '+6',
     text: '+6 points pour chaque chemin composé d’exactement 6 tuiles.',
     evaluate(ctx) {
@@ -966,12 +988,27 @@ export const CARTES_V2: MissionCard[] = [
       return { points: n * 6, detail: plural(n, 'chemin') + ' de 6 tuiles' }
     },
   }),
-  v2('five-colors', { name: 'Cinq Couleurs' }),
-  v2('six-colors', { name: 'Six couleurs' }),
-  v2('black-positive', { name: 'Zones Noires Positives' }),
-  v2('clean-edge', { name: 'Zones Noires Intérieures' }),
-  v2('symmetry', { name: '2 Chemins de même longueur' }),
-  v2('purple-longest', {
+  v2('five-colors', '04', {
+    name: 'Cinq Couleurs',
+    text: '+12 points si vous marquez des points dans exactement 5 couleurs.',
+    // Une sixième couleur qui marque coûte le bonus : le bot s'en garde.
+    outlook: (ctx) => (couleursQuiMarquent(ctx) > 5 ? 0 : 12 * couvertureCouleurs(ctx, 5)),
+    evaluate(ctx) {
+      const n = couleursQuiMarquent(ctx)
+      return {
+        points: n === 5 ? 12 : 0,
+        detail:
+          n > 5
+            ? `${n} couleurs qui marquent : il en faut exactement 5`
+            : `${n} couleur${n > 1 ? 's' : ''} qui marquent`,
+      }
+    },
+  }),
+  v2('six-colors', '05', { name: 'Six couleurs' }),
+  v2('black-positive', '06', { name: 'Zones Noires Positives' }),
+  v2('clean-edge', '07', { name: 'Zones Noires Intérieures' }),
+  v2('symmetry', '08', { name: '2 Chemins de même longueur' }),
+  v2('purple-longest', '09', {
     name: 'Plus Grand Chemin',
     badge: '+8',
     text: '+8 points pour le plus grand chemin {couleur}. Si égalité, +4 points par joueur.',
@@ -997,10 +1034,10 @@ export const CARTES_V2: MissionCard[] = [
       }
     },
   }),
-  v2('squares', { name: 'Les Carrés' }),
-  v2('orange-paths', { name: 'Chemins de cette Couleur' }),
-  v2('crossing', { name: 'Bords opposés' }),
-  v2('specialist', {
+  v2('squares', '10', { name: 'Les Carrés' }),
+  v2('orange-paths', '11', { name: 'Chemins de cette Couleur' }),
+  v2('crossing', '12', { name: 'Bords opposés' }),
+  v2('specialist', '13', {
     name: '2 Chemins d’une même Couleur',
     badge: '+10',
     text: '+10 points si une même couleur vous donne 2 chemins qui marquent ou plus.',
@@ -1022,7 +1059,7 @@ export const CARTES_V2: MissionCard[] = [
         : { points: 0, detail: best ? 'un seul chemin par couleur' : 'aucun chemin qui marque' }
     },
   }),
-  v2('matching-edge', {
+  v2('matching-edge', '14', {
     name: 'Bord de Couleur Identique',
     text: '+2 points par tuile qui touche au moins un bord de votre plateau avec une couleur identique.',
     evaluate(ctx) {
@@ -1056,17 +1093,13 @@ export const CARTES_V2: MissionCard[] = [
       return { points: n * 2, detail: plural(n, 'tuile assortie', 'tuiles assorties') }
     },
   }),
-  v2('secret-color', {
+  v2('secret-color', '15', {
     name: 'Couleur Secrète',
     text: 'Chaque joueur pioche une couleur secrète : son plus long chemin de cette couleur compte double.',
   }),
-  v2('banned-color', {
-    name: 'Couleur Interdite',
-    text:
-      '−2 points par zone {couleur} sur votre plateau, quelle que soit sa taille. Cette couleur ' +
-      'ne forme plus de chemins et ne compte pour aucune autre carte Mission.',
-  }),
-  v2('thrifty', {
+  // La Couleur Interdite sort du paquet : Par les angles reprend son numéro.
+  v2('corners', '16', { name: 'Par les angles' }),
+  v2('thrifty', '17', {
     name: 'Le Plus de Zones Noires',
     text: '+10 points si vous avez le plus de zones noires de la table. Si égalité, +5 points par joueur.',
     outlook(ctx) {
@@ -1090,7 +1123,7 @@ export const CARTES_V2: MissionCard[] = [
       }
     },
   }),
-  v2('sudden-death', {
+  v2('sudden-death', '18', {
     name: 'Mort subite',
     seuils: [9, 10],
     atteint(ctx) {
@@ -1103,7 +1136,7 @@ export const CARTES_V2: MissionCard[] = [
   }),
   {
     id: 'v2-border-colors',
-    name: '4 Couleurs du Plateau',
+    name: nomCompletV2('B02', '4 Couleurs du Plateau', '+8'),
     badge: '+8',
     ciel: true,
     bordsQuatreCouleurs: true,

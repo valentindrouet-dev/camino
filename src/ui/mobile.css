@@ -472,3 +472,166 @@
     margin-left: 0;
   }
 }
+
+/* =========================================================================
+ * TÉLÉPHONE — fin de partie
+ * ========================================================================= */
+
+/*
+ * La barre du haut débordait : manche, graine et chrono poussaient le menu
+ * hors de l'écran. En fin de partie, la manche ne dit plus rien, le chrono
+ * est sous le titre et la graine dans les indicateurs : la barre redevient
+ * celle de l'accueil, le carré de couleurs, la version et le menu.
+ */
+@media (max-width: 700px) {
+  .topbar.en-fin {
+    gap: 10px;
+  }
+
+  .topbar.en-fin .wordmark-texte,
+  .topbar.en-fin .tag.manche,
+  .topbar.en-fin .tag.graine,
+  .topbar.en-fin .tag.chrono {
+    display: none;
+  }
+
+  /*
+   * Les boutons passent sous le titre, en grille : la nouvelle partie sur
+   * toute la largeur, les autres deux par deux. Cinq boutons tiennent en
+   * trois rangées au lieu de cinq, et aucun ne sort de l'écran.
+   */
+  .fin-entete {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .fin-titre h2 {
+    font-size: 22px;
+  }
+
+  .fin-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .fin-actions .btn {
+    display: block;
+    min-width: 0;
+    padding: 8px 6px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fin-actions .btn.primary {
+    grid-column: 1 / -1;
+    order: -1;
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  /* En ligne, trois boutons secondaires : le dernier prend la rangée. */
+  .fin-actions > .btn:nth-child(odd):nth-last-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  /*
+   * Les blocs de score : une rangée pour le nom, une pour les chiffres, et
+   * jamais de troisième. Les points des missions ont rejoint le nom ; le
+   * mot « tuiles » tombe ; la ligne s'arrête net plutôt que de passer à la
+   * ligne.
+   */
+  .podium {
+    gap: 6px;
+  }
+
+  .podium-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .podium-row .rank {
+    font-size: 17px;
+  }
+
+  .podium-row > div {
+    min-width: 0;
+  }
+
+  .podium-nom {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .podium-nom strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .podium-nom .tag {
+    flex: none;
+    padding: 1px 7px;
+    font-size: 11px;
+  }
+
+  .podium-chiffres {
+    margin-top: 1px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .podium-mot {
+    display: none;
+  }
+
+  .podium-score {
+    font-size: 24px;
+  }
+}
+
+/*
+ * Ce qui élargissait la page au-delà de l'écran — et coupait les boutons à
+ * droite : le plateau et son décompte côte à côte (200 + 180 px au moins),
+ * et le comparatif à neuf colonnes. Le décompte passe sous le plateau, le
+ * tableau se resserre et défile dans son panneau s'il le faut encore.
+ */
+@media (max-width: 700px) {
+  .fin-detail {
+    flex-wrap: wrap;
+  }
+
+  .fin-detail-plateau,
+  .fin-detail-score {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .fin-comparatif {
+    overflow-x: auto;
+  }
+
+  /* Les onglets des joueurs : une seule rangée, qui défile à 5 ou 6. */
+  .fin-joueurs .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .fin-joueurs .tabs button {
+    flex: none;
+    padding: 8px 10px;
+  }
+
+  .fin-comparatif table.data th,
+  .fin-comparatif table.data td {
+    padding: 6px 4px;
+  }
+}

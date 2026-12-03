@@ -369,7 +369,9 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className={`topbar ${screen === 'game' ? 'en-partie' : ''}`}>
+      <header
+        className={`topbar ${screen === 'game' ? 'en-partie' : ''} ${screen === 'results' ? 'en-fin' : ''}`}
+      >
         <button className="wordmark" onClick={goHome} title="Revenir à l’accueil">
           <span className="mark">
             <i style={{ background: '#F7931D' }} />
@@ -393,13 +395,13 @@ export default function App() {
           et elle a rejoint sa place, juste avant lui.
         */}
         {state && (screen === 'game' || screen === 'results') && (
-          <span className="tag">
+          <span className="tag manche">
             Manche <strong>{Math.min(state.round + 1, state.totalRounds)}</strong>/
             {state.totalRounds}
           </span>
         )}
         {state && screen === 'results' && (
-          <span className="tag">
+          <span className="tag graine">
             Graine <strong>{state.options.seed}</strong>
           </span>
         )}

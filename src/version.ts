@@ -15,6 +15,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.94',
+    date: '2026-12-03',
+    changes: [
+      'Fin de partie sur téléphone : les boutons passent sous le titre, en grille. Nouvelle partie sur toute la largeur, les quatre autres deux par deux : trois rangées au lieu de cinq, et plus aucun bouton coupé à droite.',
+      'Fin de partie sur téléphone : la barre du haut ne déborde plus. Manche, graine et chrono s’effacent, le menu ☰ revient à l’écran. Le chrono reste sous le titre, la graine dans les indicateurs d’équilibrage.',
+      'Blocs de score plus compacts : les chiffres tiennent sur une seule ligne, les points des missions rejoignent le nom du joueur. Sur iPhone, un bloc passe de 90 à 58 px de haut.',
+      'La page de fin de partie ne dépasse plus de l’écran : le plateau et son décompte s’empilent, le comparatif se resserre, les onglets des joueurs tiennent sur une rangée.',
+      'Le rapport de fin de partie descend tout en bas de la page, après les plateaux et les courbes.',
+      'Le choix de la carte missions est juste sous la case « Cartes missions », à l’accueil comme au Laboratoire, avec la longueur de la Mort subite.',
+      'Dév v2 : chaque carte porte son nom complet de la liste, « Mission 01 — Chemins de 4 Tuiles (+4) », dans l’ordre de 01 à 18. Chemin de 6 Tuiles compte les chemins d’exactement 6 tuiles, Cinq Couleurs demande exactement 5 couleurs. Par les angles revient en Mission 16, Couleur Interdite sort, Mort subite est à 9 tuiles par défaut, 10 au choix.',
+    ],
+  },
+  {
     version: '1.93',
     date: '2026-12-03',
     changes: [

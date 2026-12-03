@@ -68,19 +68,21 @@ export function ResultsScreen({
 
   return (
     <div className="sheet">
-      <div
-        className="row"
-        style={{ justifyContent: "space-between", marginBottom: 16 }}
-      >
-        <div className="row" style={{ gap: 12, flex: "none" }}>
-          <h2 style={{ fontSize: 26, whiteSpace: "nowrap" }}>Fin de partie</h2>
+      {/*
+        Sur téléphone, les boutons passent sous le titre, en grille : la
+        nouvelle partie sur toute la largeur, les quatre autres deux par deux
+        (voir mobile.css). Ailleurs, rien ne change.
+      */}
+      <div className="fin-entete">
+        <div className="row fin-titre">
+          <h2>Fin de partie</h2>
           {durationMs !== undefined && (
             <span className="tag chrono done" title="Durée totale de la partie">
               ⏱ <strong>{spellDuration(durationMs)}</strong>
             </span>
           )}
         </div>
-        <div className="row wrap">
+        <div className="row wrap fin-actions">
           <button className="btn small" onClick={onBackToGame}>
             Revoir les plateaux
           </button>
@@ -126,38 +128,32 @@ export function ResultsScreen({
           >
             <span className="rank">{s.rank === 1 ? "🏆" : s.rank}</span>
             <div>
-              <div className="row">
+              <div className="row podium-nom">
                 <span className="dot" style={{ background: s.player.color }} />
                 <strong>{s.player.name}</strong>
                 {s.player.kind !== "human" && <span className="tag">bot</span>}
+                {s.breakdown.cardLabel && (
+                  <span className="tag podium-missions" title="Points des cartes missions">
+                    missions <strong>+{Math.max(0, s.breakdown.cardPoints)}</strong>
+                  </span>
+                )}
               </div>
-              <div className="note">
-                {s.scoringPaths} chemin{s.scoringPaths > 1 ? "s" : ""} · plus
-                long {s.longestPath || "—"} tuiles · {s.breakdown.blackZones}{" "}
-                zone
+              <div className="note podium-chiffres">
+                {s.scoringPaths} chemin{s.scoringPaths > 1 ? "s" : ""} · plus long{" "}
+                {s.longestPath || "—"}
+                <span className="podium-mot"> tuiles</span> · {s.breakdown.blackZones} zone
                 {s.breakdown.blackZones > 1 ? "s" : ""} noire
                 {s.breakdown.blackZones > 1 ? "s" : ""}
-                {s.breakdown.cardLabel
-                  ? ` · missions ${
-                      s.breakdown.cardPoints > 0
-                        ? `+${s.breakdown.cardPoints}`
-                        : "+0"
-                    }`
-                  : ""}
               </div>
             </div>
-            <span className="score-big" style={{ fontSize: 28 }}>
-              {s.breakdown.total}
-            </span>
+            <span className="score-big podium-score">{s.breakdown.total}</span>
           </div>
         ))}
       </div>
 
-      {archivedId && <GameReport gameId={archivedId} />}
-
       <div className="grid-2">
         <div className="stack">
-          <div className="panel">
+          <div className="panel fin-joueurs">
             <h3>Détail par joueur</h3>
             <div className="tabs">
               {stats.map((s) => (
@@ -170,8 +166,8 @@ export function ResultsScreen({
                 </button>
               ))}
             </div>
-            <div className="row" style={{ alignItems: "flex-start", gap: 14 }}>
-              <div style={{ flex: "1 1 240px", minWidth: 200 }}>
+            <div className="row fin-detail">
+              <div className="fin-detail-plateau">
                 <BoardView
                   board={focused.player.board}
                   ruleset={activeRuleset(state)}
@@ -180,7 +176,7 @@ export function ResultsScreen({
                   forbidden={focused.player.forbiddenColors}
                 />
               </div>
-              <div style={{ flex: "1 1 200px", minWidth: 180 }}>
+              <div className="fin-detail-score">
                 <ScoreDetail breakdown={focused.breakdown} />
                 {missions.length > 0 && (
                   <div className="stack" style={{ marginTop: 10, gap: 8 }}>
@@ -206,7 +202,7 @@ export function ResultsScreen({
             </p>
           </div>
 
-          <div className="panel">
+          <div className="panel fin-comparatif">
             <h3>Comparatif</h3>
             <table className="data">
               <thead>
@@ -320,6 +316,13 @@ export function ResultsScreen({
           </div>
         </div>
       </div>
+
+      {/* Le rapport se rédige une fois tout lu : il vient en dernier. */}
+      {archivedId && (
+        <div className="fin-rapport">
+          <GameReport gameId={archivedId} />
+        </div>
+      )}
     </div>
   );
 }

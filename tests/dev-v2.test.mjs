@@ -65,13 +65,19 @@ test('sans Dév v2, une carte retirée imposée reste jouable et une carte v2 im
 /* Le paquet v2                                                              */
 /* ------------------------------------------------------------------------- */
 
-test('le paquet v2 : 18 cartes, sans Par les angles ni Enfermement', () => {
+test('le paquet v2 : 18 cartes, Par les angles revient, Couleur Interdite et Enfermement sortent', () => {
   const p = E.paquetDeCartes({ ...E.DEFAULT_RULESET, variants: V2 })
   assert.equal(p.length, 18)
   assert.ok(p.every((c) => c.id.startsWith('v2-')))
   const bases = p.map((c) => c.base).filter(Boolean)
-  assert.ok(!bases.includes('corners'))
+  assert.ok(bases.includes('corners'))
   assert.ok(!bases.includes('enclose'))
+  assert.ok(!bases.includes('banned-color'))
+  // Rangées dans l'ordre de la liste : Mission 01 à Mission 18.
+  assert.deepEqual(
+    p.map((c) => c.name.match(/^Mission (\d\d) —/)?.[1]),
+    Array.from({ length: 18 }, (_, i) => String(i + 1).padStart(2, '0')),
+  )
   assert.ok(!p.some((c) => c.id === 'v2-border-colors'), 'pas de carte des bords sans les Bords 4 Couleurs')
   const avecBords = E.paquetDeCartes({ ...E.DEFAULT_RULESET, variants: { ...V2, quadBorders: true } })
   assert.equal(avecBords.length, 19)
@@ -80,19 +86,29 @@ test('le paquet v2 : 18 cartes, sans Par les angles ni Enfermement', () => {
 
 test('les cartes v2 portent les noms et les textes de la liste de développement', () => {
   const t = (id) => E.cardById(id)
-  assert.equal(t('v2-exact-4').name, 'Chemins de 4 Tuiles')
+  assert.equal(t('v2-exact-4').name, 'Mission 01 — Chemins de 4 Tuiles (+4)')
+  assert.equal(t('v2-long-6').name, 'Mission 03 — Chemin de 6 Tuiles (+6)')
+  assert.equal(t('v2-corners').name, 'Mission 16 — Par les angles (+6)')
+  assert.equal(t('v2-secret-color').name, 'Mission 15 — Couleur Secrète (×2)')
+  assert.equal(t('v2-sudden-death').name, 'Mission 18 — Mort subite', 'pas de valeur entre parenthèses')
+  assert.equal(t('v2-border-colors').name, 'Mission B02 — 4 Couleurs du Plateau (+8)')
+  for (const c of E.CARTES_V2) {
+    const valeur = c.name.match(/\(([^)]+)\)$/)?.[1]
+    if (valeur) assert.equal(valeur, c.badge, `${c.name} : la valeur du nom est celle de la carte`)
+  }
   assert.match(t('v2-exact-4').text, /\+4 points/)
   assert.match(t('v2-exact-5').text, /\+5 points/)
   assert.match(t('v2-long-6').text, /\+6 points pour chaque chemin composé d’exactement 6 tuiles/)
   assert.equal(t('v2-purple-longest').badge, '+8')
   assert.match(t('v2-purple-longest').text, /\+4 points par joueur/)
   assert.match(t('v2-specialist').text, /2 chemins/)
-  assert.equal(t('v2-thrifty').name, 'Le Plus de Zones Noires')
-  assert.equal(t('v2-banned-color').name, 'Couleur Interdite')
-  assert.match(t('v2-banned-color').text, /ne compte pour aucune autre carte/)
-  assert.deepEqual(t('v2-sudden-death').seuils, [9, 10])
-  assert.equal(t('v2-clean-edge').name, 'Zones Noires Intérieures')
-  assert.equal(t('v2-black-positive').name, 'Zones Noires Positives')
+  assert.equal(t('v2-thrifty').name, 'Mission 17 — Le Plus de Zones Noires (+10)')
+  assert.equal(t('v2-banned-color'), undefined, 'Couleur Interdite n’existe plus en v2')
+  assert.deepEqual(t('v2-sudden-death').seuils, [9, 10], '9 tuiles par défaut, 10 au choix')
+  assert.equal(E.cardSeuil(t('v2-sudden-death')), 9)
+  assert.equal(t('v2-clean-edge').name, 'Mission 07 — Zones Noires Intérieures (+6)')
+  assert.equal(t('v2-black-positive').name, 'Mission 06 — Zones Noires Positives (+2)')
+  assert.match(t('v2-five-colors').text, /exactement 5 couleurs/)
 })
 
 test('Dév v2 met les Couleurs Équilibrées dans le sac', () => {
@@ -114,7 +130,10 @@ test('Dév v2 tire dans son paquet, et deux cartes à couleur ne visent jamais l
     assert.equal(new Set(couleurs).size, couleurs.length, `${colorees} : ${couleurs}`)
     if (colorees.length > 1) paires++
   }
-  assert.ok(paires > 10, `assez de parties avec deux cartes à couleur (${paires})`)
+  // Sans Couleur Interdite, deux cartes seulement tirent une couleur : Plus
+  // Grand Chemin et Chemins de cette Couleur. Elles sortent ensemble dans
+  // une partie sur trente environ.
+  assert.ok(paires > 5, `assez de parties avec deux cartes à couleur (${paires})`)
 })
 
 test('Dév v2 ignore une carte de la boîte imposée, mais garde une carte v2 imposée', () => {
@@ -184,7 +203,7 @@ test('Le Plus de Zones Noires : le bonus va à qui en a le plus, partagé en cas
 })
 
 /* ------------------------------------------------------------------------- */
-/* Couleur Interdite : elle ne compte pour aucune autre carte                 */
+/* La variante Couleur Interdite : elle ne compte pour aucune carte v2        */
 /* ------------------------------------------------------------------------- */
 
 test('Couleur Interdite + Zones Noires Positives : la couleur interdite coûte toujours 2 points', () => {
@@ -247,4 +266,36 @@ test('4 Couleurs du Plateau : +8 si les quatre couleurs des bords marquent', () 
     })
   }
   assert.ok(huit > 0)
+})
+
+test('Cinq Couleurs v2 : exactement 5 couleurs, la sixième coûte le bonus', () => {
+  const carte = E.cardById('v2-five-colors')
+  const zone = (color) => ({ color, span: 3, scoring: true, cells: [], tiles: [], borders: 0, borderIds: [], stars: 0, points: 3 })
+  const ctx = (couleurs) => ({ breakdown: { zones: couleurs.map(zone), forbidden: [] }, ruleset: E.DEFAULT_RULESET })
+  assert.equal(carte.evaluate(ctx(['R', 'G', 'B', 'Y', 'O'])).points, 12)
+  assert.equal(carte.evaluate(ctx(['R', 'G', 'B', 'Y', 'O', 'P'])).points, 0)
+  assert.match(carte.evaluate(ctx(['R', 'G', 'B', 'Y', 'O', 'P'])).detail, /exactement 5/)
+  assert.equal(carte.evaluate(ctx(['R', 'G', 'B', 'Y'])).points, 0)
+  // Deux chemins de la même couleur ne font qu'une couleur.
+  assert.equal(carte.evaluate(ctx(['R', 'R', 'G', 'B', 'Y', 'O'])).points, 12)
+  assert.equal(carte.outlook(ctx(['R', 'G', 'B', 'Y', 'O', 'P'])), 0, 'le bot ne vise pas une sixième couleur')
+  // La carte de la boîte, elle, n'a pas changé.
+  assert.equal(E.cardById('five-colors').evaluate(ctx(['R', 'G', 'B', 'Y', 'O', 'P'])).points, 12)
+})
+
+test('Par les angles v2 : la règle de la boîte, +6 par chemin qui passe par un angle', () => {
+  const boite = E.cardById('corners')
+  let vus = 0
+  for (let g = 0; g < 8; g++) {
+    const { s } = finale('v2-corners', `angles-${g}`)
+    for (const p of s.players) {
+      const b = E.scoreBoard(p.board, s.options.ruleset, p)
+      const ctx = { playerId: p.id, board: p.board, breakdown: b, ruleset: s.options.ruleset, table: [] }
+      const r = E.cardById('v2-corners').evaluate(ctx)
+      assert.equal(r.points, boite.evaluate(ctx).points)
+      assert.equal(r.points % 6, 0)
+      if (r.points > 0) vus++
+    }
+  }
+  assert.ok(vus > 0, 'au moins un joueur marque Par les angles')
 })

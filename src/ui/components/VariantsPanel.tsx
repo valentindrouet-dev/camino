@@ -79,6 +79,67 @@ export function VariantsPanel({
   };
 
   /*
+   * Le choix de la carte et, pour la Mort subite, de sa longueur : juste sous
+   * la case « Cartes missions », qu'on n'ait pas à les chercher en bas du
+   * panneau. Une carte v2 porte déjà son numéro et sa valeur dans son nom.
+   */
+  const carteChoisie = options.cardId ? cardById(options.cardId) : undefined;
+  const choixDeLaCarte = (
+    <>
+      <label className="field variant-field carte-choix">
+        <span>Carte de la partie</span>
+        <select
+          value={options.cardId ?? ""}
+          onChange={(e) =>
+            setOptions((o) => ({
+              ...o,
+              cardId: e.target.value || undefined,
+            }))
+          }
+        >
+          <option value="">Tirée au hasard</option>
+          {paquetDeCartes(options.ruleset).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.id.startsWith("v2-") ? c.name : `${c.badge} — ${c.name}`}
+            </option>
+          ))}
+        </select>
+      </label>
+      {carteChoisie?.seuils && (
+        <label className="field variant-field carte-choix">
+          <span>Longueur du chemin</span>
+          <select
+            value={options.cardSeuils?.[carteChoisie.id] ?? carteChoisie.seuils[0]}
+            onChange={(e) =>
+              setOptions((o) => ({
+                ...o,
+                cardSeuils: { ...o.cardSeuils, [carteChoisie.id]: Number(e.target.value) },
+              }))
+            }
+          >
+            {[...carteChoisie.seuils]
+              .sort((a, b) => a - b)
+              .map((n) => (
+                <option key={n} value={n}>
+                  {n} tuiles{n === carteChoisie.seuils![0] ? " (par défaut)" : ""}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {carteChoisie && (
+        <div className="carte-choix-apercu">
+          <MissionCardView
+            card={carteChoisie}
+            compact
+            seuil={options.cardSeuils?.[carteChoisie.id]}
+          />
+        </div>
+      )}
+    </>
+  );
+
+  /*
    * Un interrupteur par variante, rangé par clé : c'est le catalogue — que
    * les Réglages peuvent réorganiser — qui décide dans quelle famille chacun
    * atterrit, et dans quel ordre.
@@ -115,7 +176,9 @@ export function VariantsPanel({
               }))
             }
             description="Une carte tirée pour la table, la même mission pour tout le monde."
-          />
+          >
+            {choixDeLaCarte}
+          </VariantToggle>
     ),
     cardsMulti: (
           <VariantToggle
@@ -533,67 +596,6 @@ export function VariantsPanel({
           ))}
         </Groupe>
       ))}
-
-      {options.useCards && (options.cardCount ?? 1) <= 1 && (
-        <div className="field">
-          <span>Carte de la partie</span>
-          <select
-            value={options.cardId ?? ""}
-            onChange={(e) =>
-              setOptions((o) => ({
-                ...o,
-                cardId: e.target.value || undefined,
-              }))
-            }
-          >
-            <option value="">Tirée au hasard</option>
-            {paquetDeCartes(options.ruleset).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.badge} — {c.name}
-              </option>
-            ))}
-          </select>
-          {options.cardId && (
-            <div style={{ marginTop: 8 }}>
-              <MissionCardView
-                card={cardById(options.cardId)!}
-                compact
-                seuil={options.cardSeuils?.[options.cardId]}
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Une carte qui demande un seuil le fait choisir ici : c'est une
-          décision de mise en place, pas un tirage. */}
-      {options.useCards &&
-        options.cardId &&
-        cardById(options.cardId)?.seuils && (
-          <label className="field">
-            <span>{cardById(options.cardId)!.name} — longueur du chemin</span>
-            <select
-              value={
-                options.cardSeuils?.[options.cardId] ??
-                cardById(options.cardId)!.seuils![0]
-              }
-              onChange={(e) =>
-                setOptions((o) => ({
-                  ...o,
-                  cardSeuils: { ...o.cardSeuils, [o.cardId!]: Number(e.target.value) },
-                }))
-              }
-            >
-              {[...cardById(options.cardId)!.seuils!]
-                .sort((a, b) => a - b)
-                .map((n) => (
-                  <option key={n} value={n}>
-                    {n} tuiles
-                  </option>
-                ))}
-            </select>
-          </label>
-        )}
 
       {showScale && (
         <div

@@ -406,8 +406,8 @@ export function createGame(config: GameConfig): GameState {
 
   // La carte « Couleur bannie » a le même pouvoir, mais la couleur est la même
   // pour toute la table : on l'ajoute simplement aux couleurs interdites.
-  // Dév v2 l'appelle « Couleur Interdite » ; c'est la même mise en place.
-  const idBannie = devV2 ? 'v2-banned-color' : 'banned-color'
+  // Dév v2 a retiré cette carte de son paquet.
+  const idBannie = 'banned-color'
   const bannie = cardColors[idBannie]
   if (bannie) {
     for (const p of players) {
