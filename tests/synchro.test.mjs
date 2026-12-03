@@ -561,3 +561,36 @@ test('sans serveur du tout, la liste vit sur l’appareil comme avant', async ()
   const b = new S.Synchro(null, memoire)
   assert.equal(trouver(b.etat().liste, e.id).etat, 'valide', 'relue de la mémoire')
 })
+
+test('un appareil qui se sait sans réseau affiche « Hors ligne » tout de suite', async () => {
+  const serveur = new FauxServeur()
+  let reseau = false
+  // Hors connexion, le vrai client réessaie plusieurs secondes avant
+  // d'abandonner : ici, la première lecture reste en suspens.
+  let debloquer
+  const enSuspens = new Promise((r) => (debloquer = r))
+  const lireInstantane = serveur.dernierInstantane.bind(serveur)
+  serveur.dernierInstantane = async (...a) => {
+    if (!reseau) {
+      await enSuspens
+      throw new Error('réseau coupé')
+    }
+    return lireInstantane(...a)
+  }
+  const a = appareil(serveur, new FausseMemoire(), { sansReseau: () => !reseau })
+  assert.equal(a.etat().mode, 'hors-ligne', 'sans attendre la fin des tentatives')
+  const e = premierPoint(a.etat().liste)
+  a.agir({ k: 'el-modifier', id: e.id, patch: { etat: 'valide', maj: '2026-11-24' }, titre: e.titre })
+  await attendre(10)
+  assert.equal(a.etat().enAttente, 1, 'on travaille sur la copie de l’appareil')
+
+  reseau = true
+  debloquer()
+  await attendre(20)
+  a.reveiller()
+  await attendre(60)
+  assert.equal(a.etat().mode, 'a-jour')
+  assert.equal(a.etat().enAttente, 0)
+  assert.equal(serveur.lignes.filter((x) => x.genre === 'op').length, 1)
+  a.arreter()
+})

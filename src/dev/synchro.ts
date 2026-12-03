@@ -162,6 +162,12 @@ export interface Options {
   lignesParInstantane?: number
   /** Nombre d'entrées du journal qu'on garde en mémoire. */
   tailleJournal?: number
+  /**
+   * L'appareil se sait-il sans réseau ? Par défaut, ce que dit le navigateur.
+   * Hors connexion, le client du serveur réessaie plusieurs secondes avant
+   * d'abandonner : on affiche « Hors ligne » sans attendre.
+   */
+  sansReseau?: () => boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -170,6 +176,7 @@ export interface Options {
 
 export class Synchro {
   private readonly serveur: Serveur | null
+  private readonly sansReseau: () => boolean
   private readonly memoire: Memoire
   private readonly delaiEnvoiMs: number
   private readonly lignesParInstantane: number
@@ -217,6 +224,8 @@ export class Synchro {
     this.delaiEnvoiMs = options.delaiEnvoiMs ?? 1200
     this.lignesParInstantane = options.lignesParInstantane ?? 40
     this.tailleJournal = options.tailleJournal ?? 200
+    this.sansReseau =
+      options.sansReseau ?? (() => typeof navigator !== 'undefined' && navigator.onLine === false)
     this.auteur = memoire.lire(CLE_AUTEUR) ?? ''
     this.appareil = memoire.lire(CLE_APPAREIL) ?? this.nouvelAppareil()
 
@@ -291,6 +300,13 @@ export class Synchro {
     this.arretEcoute?.()
     this.arretEcoute = this.serveur.ecouter(() => this.rattraper())
     this.enfiler(() => this.charger())
+    // La copie de l'appareil reste affichée et modifiable ; le contact est
+    // tout de même tenté, et repris quand le réseau revient.
+    if (this.premierContact && this.mode === 'connexion' && this.sansReseau()) {
+      this.mode = 'hors-ligne'
+      this.detail = 'Pas de réseau sur cet appareil'
+      this.publier()
+    }
   }
 
   arreter(): void {

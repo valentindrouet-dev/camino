@@ -11,6 +11,13 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="CAMINO" />
     <meta name="theme-color" content="#f7931d" />
+    <!-- Installable et utilisable hors connexion : manifeste + service worker
+         (sw.js). Ouverte depuis l'écran d'accueil, l'application s'affiche en
+         plein écran, sans la barre de Safari. -->
+    <link rel="manifest" href="./manifest.webmanifest" vite-ignore />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <style>
       /* Écran d'attente : le fond et le message existent avant même que la
          feuille de style de l'application ne soit chargée. */
@@ -192,6 +199,17 @@
           }, 100)
         })
       })()
+    </script>
+    <script>
+      // Hors connexion : le service worker garde une copie de l'application
+      // (voir sw.js). Pas en développement : Vite y sert ses propres modules.
+      if ('serviceWorker' in navigator && location.port !== '5173') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {
+            /* navigateur sans service worker : l'application marche en ligne */
+          })
+        })
+      }
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

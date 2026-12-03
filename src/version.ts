@@ -15,6 +15,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.93',
+    date: '2026-12-03',
+    changes: [
+      'CAMINO s’installe sur l’écran d’accueil d’un iPhone ou d’un iPad (Safari : Partager, puis « Sur l’écran d’accueil ») et s’ouvre en plein écran, sans la barre de Safari, avec l’icône aux quatre couleurs.',
+      'L’application marche hors connexion : après une première ouverture avec du réseau, l’appareil en garde une copie complète. Parties, mode solo, laboratoire, règles, matériel, historique et scanner fonctionnent sans réseau ; seuls les salons en ligne ont besoin d’une connexion.',
+      'Les mises à jour arrivent toutes seules : avec du réseau, c’est toujours la dernière version publiée qui s’ouvre, et la copie hors connexion se met à jour en même temps. Sans réseau, ou si le réseau ne répond pas dans les quatre secondes, c’est la copie qui s’ouvre.',
+      'Développement : sur un appareil sans réseau, la liste affiche « Hors ligne » tout de suite au lieu de chercher le serveur pendant huit secondes. Les modifications attendent dans l’appareil et partent au retour du réseau.',
+    ],
+  },
+  {
     version: '1.92',
     date: '2026-11-25',
     changes: [
