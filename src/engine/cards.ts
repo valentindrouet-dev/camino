@@ -76,6 +76,10 @@ export interface MissionCard {
   extra?: boolean
   /** Troisième série, en bleu ciel. */
   ciel?: boolean
+  /** Dév v2 : numéro de la carte dans la liste (« 01 », « B02 »). */
+  numero?: string
+  /** Dév v2 : le nom seul, sans numéro ni valeur. */
+  nomCourt?: string
   /**
    * Sa couleur secrète est tirée pour CHAQUE joueur, comme la variante du
    * même nom : ce n'est pas une couleur de table.
@@ -936,7 +940,7 @@ function v2(
   surcharge: Partial<MissionCard> & { name: string },
 ): MissionCard {
   const carte = { ...carteDeBase(id), ...surcharge, id: `v2-${id}`, base: id }
-  return { ...carte, name: nomCompletV2(numero, surcharge.name, carte.badge) }
+  return { ...carte, numero, nomCourt: surcharge.name, name: nomCompletV2(numero, surcharge.name, carte.badge) }
 }
 
 /** Couleurs qui marquent des points sur le plateau. */
@@ -1137,6 +1141,8 @@ export const CARTES_V2: MissionCard[] = [
   {
     id: 'v2-border-colors',
     name: nomCompletV2('B02', '4 Couleurs du Plateau', '+8'),
+    numero: 'B02',
+    nomCourt: '4 Couleurs du Plateau',
     badge: '+8',
     ciel: true,
     bordsQuatreCouleurs: true,

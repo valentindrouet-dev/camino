@@ -635,3 +635,26 @@
     padding: 6px 4px;
   }
 }
+
+/* =========================================================================
+ * TÉLÉPHONE — missions
+ * ========================================================================= */
+
+@media (max-width: 700px) {
+  .missions-liste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fiche-mission {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .fiche-badge {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+    border-width: 2px;
+  }
+}

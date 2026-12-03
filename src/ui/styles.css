@@ -3053,9 +3053,168 @@ button.mission-card.selected {
   margin: 14mm;
 }
 
+/* ------------------------------------------------------------- missions */
+
+.missions-entete {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.missions-entete h2 {
+  font-size: 24px;
+}
+
+.missions-intro {
+  margin: 0 0 12px;
+}
+
+.missions-regle {
+  border-left: 3px solid #f3c27e;
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 9px 12px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.missions-regle strong {
+  margin-right: 6px;
+}
+
+.missions-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.missions-section {
+  margin: 22px 0 10px;
+}
+
+.fiche-mission {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-soft);
+  break-inside: avoid;
+}
+
+.fiche-mission.en-cours {
+  border-color: #f3c27e;
+}
+
+/* La pastille reprend la couleur de la carte : jaune, rose ou bleu ciel. */
+.fiche-badge {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffc93c, #f9b515);
+  border: 3px solid #12a150;
+  color: #12a150;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.fiche-badge.extra {
+  background: linear-gradient(180deg, #ffd7ec, #ffc2e0);
+}
+
+.fiche-badge.ciel {
+  background: linear-gradient(180deg, #d8f0fd, #bfe4fa);
+}
+
+.fiche-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fiche-numero {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.fiche-statut.valide {
+  color: var(--good);
+  border-color: #b6e0bb;
+  background: var(--good-soft);
+}
+
+.fiche-statut.en-cours {
+  color: var(--accent-ink);
+  border-color: #f3c27e;
+  background: var(--accent-soft);
+}
+
+.fiche-mission h4 {
+  margin: 2px 0 0;
+  font-size: 16px;
+}
+
+.fiche-points {
+  font-weight: 750;
+  color: var(--accent-ink);
+  font-size: 14px;
+  margin-top: 1px;
+}
+
+.fiche-texte {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fiche-reformulation {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.fiche-reformulation strong {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.fiche-note {
+  margin: 6px 0 0;
+}
+
+.missions-retirees {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 @media print {
   body {
     background: #fff;
+  }
+
+  .sheet.missions {
+    max-width: none;
+    padding: 0;
+  }
+
+  .fiche-mission {
+    box-shadow: none;
   }
 
   .topbar,

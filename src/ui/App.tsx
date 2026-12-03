@@ -22,6 +22,7 @@ import { LabScreen } from './screens/LabScreen.tsx'
 import { DevScreen } from './screens/DevScreen.tsx'
 import { HistoryScreen } from './screens/HistoryScreen.tsx'
 import { VersionsScreen } from './screens/VersionsScreen.tsx'
+import { MissionsScreen } from './screens/MissionsScreen.tsx'
 import { SalonScreen } from './screens/SalonScreen.tsx'
 import { ReglagesScreen } from './screens/ReglagesScreen.tsx'
 import { ScanScreen } from './screens/ScanScreen.tsx'
@@ -49,6 +50,7 @@ type Screen =
   | 'reglages'
   | 'scan'
   | 'dev'
+  | 'missions'
 
 export default function App() {
   /*
@@ -59,7 +61,18 @@ export default function App() {
   const [lienDev, setLienDev] = useState<string | null>(() =>
     location.hash.startsWith('#dev=') ? location.hash.slice(5) : null,
   )
-  const [screen, setScreen] = useState<Screen>(() => (lienDev ? 'dev' : 'setup'))
+  /*
+   * `#missions` ouvre la page des missions : c'est le lien que l'on envoie
+   * aux auteurs. Le fragment est effacé une fois lu, comme celui de la liste.
+   */
+  const [screen, setScreen] = useState<Screen>(() => {
+    if (lienDev) return 'dev'
+    if (location.hash === '#missions') {
+      window.history.replaceState(null, '', location.pathname + location.search)
+      return 'missions'
+    }
+    return 'setup'
+  })
   const lienDevTraite = useCallback(() => {
     setLienDev(null)
     // `history` est ici l'historique de la partie : on vise bien celui du navigateur.
@@ -495,6 +508,15 @@ export default function App() {
             Laboratoire
           </button>
         )}
+        {screen !== 'game' && screen !== 'missions' && (
+          <button
+            className="btn small ghost"
+            onClick={() => setScreen('missions')}
+            title="Les cartes missions : nom, points, texte exact"
+          >
+            Missions
+          </button>
+        )}
         {screen !== 'game' && screen !== 'dev' && (
           <button
             className="btn small ghost"
@@ -616,6 +638,8 @@ export default function App() {
       {screen === 'history' && <HistoryScreen onBack={goHome} />}
 
       {screen === 'versions' && <VersionsScreen onBack={goHome} />}
+
+      {screen === 'missions' && <MissionsScreen onBack={goHome} />}
 
       {(screen === 'lab' || screen === 'archive') && (
         <LabScreen

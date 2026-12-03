@@ -15,6 +15,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.95',
+    date: '2026-12-03',
+    changes: [
+      'Nouvelle page Missions, dans le menu : les 18 cartes retenues, une par une, avec leur numéro, leur nom, leurs points et leur texte exact, si elles sont validées ou en cours, ce qui reste à trancher et les reformulations proposées. Suivent les deux missions du verso aux 4 bords de couleur, puis les cartes retirées.',
+      'Les noms, points et textes de la page viennent du jeu lui-même, la variante Dév v2 : quand une carte change dans l’application, la page change avec elle.',
+      'Un bouton Partager copie un lien qui ouvre directement la page Missions, à envoyer aux auteurs. La page s’imprime aussi, ou s’enregistre en PDF.',
+    ],
+  },
+  {
     version: '1.94',
     date: '2026-12-03',
     changes: [
