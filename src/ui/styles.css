@@ -1817,6 +1817,30 @@ button.mission-card.selected {
   max-width: 360px;
 }
 
+/*
+ * La couleur de la carte, sur le menu fermé et sur chaque ligne (les menus
+ * d'iPhone et d'iPad ignorent le fond des lignes : la pastille suffit).
+ */
+.carte-choix select.famille-jaune,
+.carte-choix option.famille-jaune {
+  background: #fff1c4;
+}
+
+.carte-choix select.famille-rose,
+.carte-choix option.famille-rose {
+  background: #ffe1f0;
+}
+
+.carte-choix select.famille-bleu,
+.carte-choix option.famille-bleu {
+  background: #dff1fc;
+}
+
+.carte-choix select.famille-blanc,
+.carte-choix option.famille-blanc {
+  background: #ffffff;
+}
+
 .carte-choix-apercu {
   margin: 2px 0 4px 9px;
   max-width: 360px;
@@ -1938,6 +1962,15 @@ button.mission-card.selected {
 }
 
 /* troisième série : bleu ciel */
+
+.mission-card.blanche {
+  background: linear-gradient(180deg, #ffffff, #f3efe6);
+  border-color: #e6dcc6;
+}
+
+.mission-card.blanche .mission-badge {
+  background: #ffffff;
+}
 
 .mission-card.ciel {
   background: linear-gradient(180deg, #d8f0fd, #bfe4fa);
@@ -3081,6 +3114,38 @@ button.mission-card.selected {
   margin-right: 6px;
 }
 
+.missions-familles {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.missions-familles p {
+  margin: 0 0 8px;
+}
+
+.missions-familles strong {
+  margin-right: 6px;
+}
+
+.fiche-famille.jaune {
+  background: #fff1c4;
+  border-color: #f0cf6a;
+}
+
+.fiche-famille.rose {
+  background: #ffe1f0;
+  border-color: #f3b3d3;
+}
+
+.fiche-famille.bleu {
+  background: #dff1fc;
+  border-color: #9fd2f2;
+}
+
+.fiche-famille.blanc {
+  background: #ffffff;
+}
+
 .missions-liste {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -3128,6 +3193,10 @@ button.mission-card.selected {
 
 .fiche-badge.ciel {
   background: linear-gradient(180deg, #d8f0fd, #bfe4fa);
+}
+
+.fiche-badge.blanche {
+  background: #ffffff;
 }
 
 .fiche-tete {

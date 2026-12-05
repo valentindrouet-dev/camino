@@ -73,6 +73,17 @@ export default function App() {
     }
     return 'setup'
   })
+  // Le même lien collé dans un onglet déjà ouvert ne recharge pas la page :
+  // le navigateur ne fait que changer le fragment. On l'écoute donc aussi.
+  useEffect(() => {
+    const surFragment = () => {
+      if (location.hash !== '#missions') return
+      window.history.replaceState(null, '', location.pathname + location.search)
+      setScreen('missions')
+    }
+    window.addEventListener('hashchange', surFragment)
+    return () => window.removeEventListener('hashchange', surFragment)
+  }, [])
   const lienDevTraite = useCallback(() => {
     setLienDev(null)
     // `history` est ici l'historique de la partie : on vise bien celui du navigateur.

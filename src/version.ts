@@ -15,6 +15,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.97',
+    date: '2026-12-05',
+    changes: [
+      'Dans les menus de choix des missions, chaque ligne commence par la pastille de couleur de sa carte : 💛 jaune, 💙 bleu, 🩷 rose ou 🤍 blanc. Le menu fermé prend la couleur de la carte choisie. Sur iPhone et iPad, qui ignorent les fonds de couleur dans les menus, la pastille fait foi.',
+      'Dév v2 : les cartes prennent les couleurs proposées. Jaune pour les chemins (01, 02, 03, 08, 12, 18), bleu pour les couleurs (04, 05, 09, 11, 13, 15), rose pour le noir (06, 07, 17), blanc pour les missions libres, qui ne gênent aucune autre (10 Les Carrés, 14 Bord de Couleur Identique, 16 Par les angles). Hors Dév v2, les cartes gardent leurs couleurs.',
+      'La page Missions affiche la couleur de chaque carte et rappelle la règle proposée : deux missions de même couleur ne se jouent pas ensemble, une blanche se joue avec toutes.',
+      'Le lien de partage de la page Missions l’ouvre aussi quand on le colle dans un onglet CAMINO déjà ouvert.',
+    ],
+  },
+  {
     version: '1.96',
     date: '2026-12-05',
     changes: [

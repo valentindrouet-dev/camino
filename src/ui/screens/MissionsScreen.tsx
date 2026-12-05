@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { CARTES_V2, cardText } from '../../engine/index.ts'
-import type { MissionCard } from '../../engine/index.ts'
+import { CARTES_V2, cardText, FAMILLES, familleDe } from '../../engine/index.ts'
+import type { Famille, MissionCard } from '../../engine/index.ts'
+import { CLASSE_FAMILLE } from '../components/MissionCard.tsx'
 import { B01, FICHES, MISE_A_JOUR, REGLE_COMMUNE, RETIREES } from '../missions.ts'
 import type { Fiche, Statut } from '../missions.ts'
 
@@ -66,6 +67,22 @@ export function MissionsScreen({ onBack }: Props) {
         <strong>Règle commune</strong> {REGLE_COMMUNE}
       </div>
 
+      <div className="missions-familles">
+        <p>
+          <strong>Couleurs, proposition</strong> Deux missions de même couleur ne se jouent pas
+          ensemble. Le blanc n’est pas une couleur : une mission blanche se joue avec toutes,
+          blanche comprise.
+        </p>
+        <div className="row wrap">
+          {(Object.keys(FAMILLES) as Famille[]).map((f) => (
+            <span key={f} className={`tag fiche-famille ${f}`}>
+              {FAMILLES[f].pastille} {FAMILLES[f].nom} · {FAMILLES[f].theme} ·{' '}
+              {plateau.filter((c) => familleDe(c) === f).length}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="missions-liste">
         {plateau.map((c) => (
           <FicheMission key={c.id} card={c} fiche={FICHES[c.id]} />
@@ -78,7 +95,7 @@ export function MissionsScreen({ onBack }: Props) {
           numero={B01.numero}
           nom={B01.nom}
           badge={B01.badge}
-          classe="ciel"
+          famille="blanc"
           points={B01.points}
           texte={B01.texte}
           statut={B01.statut}
@@ -108,7 +125,7 @@ function FicheMission({ card, fiche }: { card: MissionCard; fiche: Fiche }) {
       numero={card.numero ?? ''}
       nom={card.nomCourt ?? card.name}
       badge={card.badge}
-      classe={card.ciel ? 'ciel' : card.extra ? 'extra' : ''}
+      famille={familleDe(card)}
       points={points(card, fiche)}
       texte={fiche.preambule ? `${fiche.preambule} ${texte}` : texte}
       statut={fiche.statut}
@@ -122,7 +139,7 @@ function FicheVue(p: {
   numero: string
   nom: string
   badge: string
-  classe: string
+  famille: Famille
   points: string
   texte: string
   statut: Statut
@@ -131,13 +148,18 @@ function FicheVue(p: {
 }) {
   return (
     <article className={`fiche-mission ${p.statut}`}>
-      <span className={`fiche-badge ${p.classe}`} aria-hidden="true">
+      <span className={`fiche-badge ${CLASSE_FAMILLE[p.famille]}`} aria-hidden="true">
         {p.badge}
       </span>
       <div className="fiche-corps">
         <div className="fiche-tete">
           <span className="fiche-numero">Mission {p.numero}</span>
-          <span className={`tag fiche-statut ${p.statut}`}>{LIBELLE[p.statut]}</span>
+          <span className="row" style={{ gap: 6 }}>
+            <span className={`tag fiche-famille ${p.famille}`}>
+              {FAMILLES[p.famille].pastille} {FAMILLES[p.famille].nom}
+            </span>
+            <span className={`tag fiche-statut ${p.statut}`}>{LIBELLE[p.statut]}</span>
+          </span>
         </div>
         <h4>{p.nom}</h4>
         <div className="fiche-points">{p.points}</div>

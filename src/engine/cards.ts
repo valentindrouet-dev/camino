@@ -81,6 +81,11 @@ export interface MissionCard {
   /** Dév v2 : le nom seul, sans numéro ni valeur. */
   nomCourt?: string
   /**
+   * Dév v2 : couleur de la carte. Deux missions de même couleur ne se jouent
+   * pas ensemble ; une blanche se joue avec toutes, blanche comprise.
+   */
+  famille?: Famille
+  /**
    * Sa couleur secrète est tirée pour CHAQUE joueur, comme la variante du
    * même nom : ce n'est pas une couleur de table.
    */
@@ -924,6 +929,42 @@ function carteDeBase(id: string): MissionCard {
 }
 
 /**
+ * Couleurs des cartes missions. En Dév v2, elles regroupent les missions qui
+ * se gênent : deux missions de même couleur ne se jouent pas ensemble. Le
+ * blanc n'est pas une couleur : une mission blanche ne gêne aucune autre.
+ * Hors Dév v2, une carte garde la couleur sous laquelle elle a été créée.
+ */
+export type Famille = 'jaune' | 'bleu' | 'rose' | 'blanc'
+
+export const FAMILLES: Record<Famille, { nom: string; theme: string; pastille: string }> = {
+  jaune: { nom: 'Jaune', theme: 'Chemins', pastille: '💛' },
+  bleu: { nom: 'Bleu', theme: 'Couleurs', pastille: '💙' },
+  rose: { nom: 'Rose', theme: 'Noir', pastille: '🩷' },
+  blanc: { nom: 'Blanc', theme: 'Libres', pastille: '🤍' },
+}
+
+/** Couleur d'une carte : celle de son groupe en Dév v2, sinon celle de sa série. */
+export function familleDe(card: MissionCard): Famille {
+  return card.famille ?? (card.ciel ? 'bleu' : card.extra ? 'rose' : 'jaune')
+}
+
+/**
+ * Groupes de Dév v2, proposés après la réunion du 2 décembre 2026 et les
+ * 153 paires simulées :
+ *  - jaune, la forme des chemins : longueurs exactes, longueurs égales, Bords
+ *    opposés (que les longueurs exactes éteignent) et Mort subite ;
+ *  - bleu, les couleurs : compter les couleurs, en tirer une, la cacher ;
+ *  - rose, le noir : le payer, le cantonner, le collectionner ;
+ *  - blanc : aucun conflit de règle ni effet mesuré avec une autre carte.
+ */
+const FAMILLE_V2: Record<string, Famille> = {
+  'exact-4': 'jaune', 'exact-5': 'jaune', 'long-6': 'jaune', symmetry: 'jaune', crossing: 'jaune', 'sudden-death': 'jaune',
+  'five-colors': 'bleu', 'six-colors': 'bleu', 'purple-longest': 'bleu', 'orange-paths': 'bleu', specialist: 'bleu', 'secret-color': 'bleu',
+  'black-positive': 'rose', 'clean-edge': 'rose', thrifty: 'rose',
+  squares: 'blanc', 'matching-edge': 'blanc', corners: 'blanc',
+}
+
+/**
  * Nom complet d'une carte v2, comme dans la liste : son numéro, son nom, sa
  * valeur. Une valeur qui n'est pas un nombre de points (« FIN » de la Mort
  * subite) ne se met pas entre parenthèses.
@@ -939,7 +980,7 @@ function v2(
   numero: string,
   surcharge: Partial<MissionCard> & { name: string },
 ): MissionCard {
-  const carte = { ...carteDeBase(id), ...surcharge, id: `v2-${id}`, base: id }
+  const carte = { ...carteDeBase(id), ...surcharge, id: `v2-${id}`, base: id, famille: FAMILLE_V2[id] }
   return { ...carte, numero, nomCourt: surcharge.name, name: nomCompletV2(numero, surcharge.name, carte.badge) }
 }
 
@@ -1143,6 +1184,7 @@ export const CARTES_V2: MissionCard[] = [
     name: nomCompletV2('B02', '4 Couleurs du Plateau', '+8'),
     numero: 'B02',
     nomCourt: '4 Couleurs du Plateau',
+    famille: 'bleu',
     badge: '+8',
     ciel: true,
     bordsQuatreCouleurs: true,

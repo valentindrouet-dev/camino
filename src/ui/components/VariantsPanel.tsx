@@ -1,6 +1,6 @@
 import type React from "react";
 import { createContext, Fragment, useContext, useState } from "react";
-import { cardById, clearVariants, DEFAULT_RULESET, paquetDeCartes } from "../../engine/index.ts";
+import { cardById, clearVariants, DEFAULT_RULESET, FAMILLES, familleDe, paquetDeCartes } from "../../engine/index.ts";
 import { DESCRIPTION_DEV_V2 } from "../variantInfo.ts";
 import type {
   GameOptions,
@@ -84,8 +84,13 @@ export function VariantsPanel({
    * carte v2 porte déjà son numéro et sa valeur dans son nom.
    */
   const paquet = paquetDeCartes(options.ruleset);
+  /*
+   * Chaque ligne commence par la pastille de la couleur de la carte : c'est
+   * la seule chose qu'un menu iPhone ou iPad affiche à coup sûr, il ignore
+   * les fonds de couleur des lignes. Ailleurs, la ligne prend aussi la teinte.
+   */
   const libelle = (c: (typeof paquet)[number]) =>
-    c.id.startsWith("v2-") ? c.name : `${c.badge} — ${c.name}`;
+    `${FAMILLES[familleDe(c)].pastille} ${c.id.startsWith("v2-") ? c.name : `${c.badge} — ${c.name}`}`;
 
   /** Un menu de carte ; `exclue` est la carte déjà prise par l'autre menu. */
   const menuCarte = (
@@ -96,6 +101,7 @@ export function VariantsPanel({
     <label className="field variant-field carte-choix" key={cle}>
       <span>{titre}</span>
       <select
+        className={options[cle] && cardById(options[cle]!) ? `famille-${familleDe(cardById(options[cle]!)!)}` : ""}
         value={options[cle] ?? ""}
         onChange={(e) =>
           setOptions((o) => ({ ...o, [cle]: e.target.value || undefined }))
@@ -105,7 +111,7 @@ export function VariantsPanel({
         {paquet
           .filter((c) => c.id !== exclue)
           .map((c) => (
-            <option key={c.id} value={c.id}>
+            <option key={c.id} value={c.id} className={`famille-${familleDe(c)}`}>
               {libelle(c)}
             </option>
           ))}

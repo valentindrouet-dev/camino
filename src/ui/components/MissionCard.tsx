@@ -1,5 +1,13 @@
-import { cardText, signed } from '../../engine/index.ts'
-import type { Color, MissionCard } from '../../engine/index.ts'
+import { cardText, familleDe, signed } from '../../engine/index.ts'
+import type { Color, Famille, MissionCard } from '../../engine/index.ts'
+
+/** Classe de style de chaque couleur de carte : le jaune est la couleur de base. */
+export const CLASSE_FAMILLE: Record<Famille, string> = {
+  jaune: '',
+  rose: 'extra',
+  bleu: 'ciel',
+  blanc: 'blanche',
+}
 
 interface Props {
   card: MissionCard
@@ -39,7 +47,7 @@ export function MissionCardView({
   const Tag = onClick ? 'button' : 'div'
   return (
     <Tag
-      className={`mission-card ${card.extra ? 'extra' : ''} ${card.ciel ? 'ciel' : ''} ${compact ? 'compact' : ''} ${
+      className={`mission-card ${CLASSE_FAMILLE[familleDe(card)]} ${compact ? 'compact' : ''} ${
         selected ? 'selected' : ''
       }`}
       onClick={onClick}
