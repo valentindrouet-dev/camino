@@ -79,63 +79,95 @@ export function VariantsPanel({
   };
 
   /*
-   * Le choix de la carte et, pour la Mort subite, de sa longueur : juste sous
-   * la case « Cartes missions », qu'on n'ait pas à les chercher en bas du
-   * panneau. Une carte v2 porte déjà son numéro et sa valeur dans son nom.
+   * Le choix des cartes et, pour la Mort subite, de sa longueur : juste sous
+   * la case cochée, qu'on n'ait pas à les chercher en bas du panneau. Une
+   * carte v2 porte déjà son numéro et sa valeur dans son nom.
    */
-  const carteChoisie = options.cardId ? cardById(options.cardId) : undefined;
-  const choixDeLaCarte = (
-    <>
-      <label className="field variant-field carte-choix">
-        <span>Carte de la partie</span>
-        <select
-          value={options.cardId ?? ""}
-          onChange={(e) =>
-            setOptions((o) => ({
-              ...o,
-              cardId: e.target.value || undefined,
-            }))
-          }
-        >
-          <option value="">Tirée au hasard</option>
-          {paquetDeCartes(options.ruleset).map((c) => (
+  const paquet = paquetDeCartes(options.ruleset);
+  const libelle = (c: (typeof paquet)[number]) =>
+    c.id.startsWith("v2-") ? c.name : `${c.badge} — ${c.name}`;
+
+  /** Un menu de carte ; `exclue` est la carte déjà prise par l'autre menu. */
+  const menuCarte = (
+    titre: string,
+    cle: "cardId" | "cardId2",
+    exclue?: string,
+  ) => (
+    <label className="field variant-field carte-choix" key={cle}>
+      <span>{titre}</span>
+      <select
+        value={options[cle] ?? ""}
+        onChange={(e) =>
+          setOptions((o) => ({ ...o, [cle]: e.target.value || undefined }))
+        }
+      >
+        <option value="">Tirée au hasard</option>
+        {paquet
+          .filter((c) => c.id !== exclue)
+          .map((c) => (
             <option key={c.id} value={c.id}>
-              {c.id.startsWith("v2-") ? c.name : `${c.badge} — ${c.name}`}
+              {libelle(c)}
             </option>
           ))}
-        </select>
-      </label>
-      {carteChoisie?.seuils && (
-        <label className="field variant-field carte-choix">
-          <span>Longueur du chemin</span>
-          <select
-            value={options.cardSeuils?.[carteChoisie.id] ?? carteChoisie.seuils[0]}
-            onChange={(e) =>
-              setOptions((o) => ({
-                ...o,
-                cardSeuils: { ...o.cardSeuils, [carteChoisie.id]: Number(e.target.value) },
-              }))
-            }
-          >
-            {[...carteChoisie.seuils]
-              .sort((a, b) => a - b)
-              .map((n) => (
-                <option key={n} value={n}>
-                  {n} tuiles{n === carteChoisie.seuils![0] ? " (par défaut)" : ""}
-                </option>
-              ))}
-          </select>
-        </label>
-      )}
-      {carteChoisie && (
-        <div className="carte-choix-apercu">
-          <MissionCardView
-            card={carteChoisie}
-            compact
-            seuil={options.cardSeuils?.[carteChoisie.id]}
-          />
-        </div>
-      )}
+      </select>
+    </label>
+  );
+
+  /** Longueur de la Mort subite, et aperçu des cartes choisies. */
+  const detailsCartes = (ids: (string | undefined)[]) => {
+    const cartes = ids
+      .map((id) => (id ? cardById(id) : undefined))
+      .filter((c): c is NonNullable<typeof c> => !!c);
+    const aSeuil = cartes.find((c) => c.seuils);
+    return (
+      <>
+        {aSeuil?.seuils && (
+          <label className="field variant-field carte-choix">
+            <span>Longueur du chemin</span>
+            <select
+              value={options.cardSeuils?.[aSeuil.id] ?? aSeuil.seuils[0]}
+              onChange={(e) =>
+                setOptions((o) => ({
+                  ...o,
+                  cardSeuils: { ...o.cardSeuils, [aSeuil.id]: Number(e.target.value) },
+                }))
+              }
+            >
+              {[...aSeuil.seuils]
+                .sort((a, b) => a - b)
+                .map((n) => (
+                  <option key={n} value={n}>
+                    {n} tuiles{n === aSeuil.seuils![0] ? " (par défaut)" : ""}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+        {cartes.map((c) => (
+          <div className="carte-choix-apercu" key={c.id}>
+            <MissionCardView card={c} compact seuil={options.cardSeuils?.[c.id]} />
+          </div>
+        ))}
+      </>
+    );
+  };
+
+  const choixDeLaCarte = (
+    <>
+      {menuCarte("Carte de la partie", "cardId")}
+      {detailsCartes([options.cardId])}
+    </>
+  );
+
+  /*
+   * Missions Multiples : toujours deux cartes, chacune choisie ou tirée au
+   * hasard. Une carte prise dans un menu disparaît de l'autre.
+   */
+  const choixDesDeuxCartes = (
+    <>
+      {menuCarte("Mission 1", "cardId", options.cardId2)}
+      {menuCarte("Mission 2", "cardId2", options.cardId)}
+      {detailsCartes([options.cardId, options.cardId2])}
     </>
   );
 
@@ -155,8 +187,14 @@ export function VariantsPanel({
                 const ruleset = { ...o.ruleset, variants: { ...o.ruleset.variants, devV2: v } };
                 // Une carte imposée qui n'existe pas dans le nouveau paquet
                 // repasse en « tirée au hasard ».
-                const garde = paquetDeCartes(ruleset).some((c) => c.id === o.cardId);
-                return { ...o, ruleset, ...(garde ? {} : { cardId: undefined }) };
+                const nouveau = paquetDeCartes(ruleset);
+                const garde = (id?: string) => nouveau.some((c) => c.id === id);
+                return {
+                  ...o,
+                  ruleset,
+                  ...(garde(o.cardId) ? {} : { cardId: undefined }),
+                  ...(garde(o.cardId2) ? {} : { cardId2: undefined }),
+                };
               })
             }
             description={DESCRIPTION_DEV_V2}
@@ -172,6 +210,7 @@ export function VariantsPanel({
                 ...o,
                 useCards: v,
                 cardCount: 1,
+                cardId2: undefined,
                 ...(v ? { personalCards: false } : {}),
               }))
             }
@@ -189,27 +228,13 @@ export function VariantsPanel({
               setOptions((o) => ({
                 ...o,
                 useCards: v,
-                cardCount: v ? Math.max(2, o.cardCount ?? 2) : 1,
-                ...(v ? { personalCards: false } : {}),
+                cardCount: v ? 2 : 1,
+                ...(v ? { personalCards: false } : { cardId2: undefined }),
               }))
             }
-            description="Plusieurs cartes pour la table, leurs bonus se cumulent."
+            description="Deux cartes pour la table, leurs bonus se cumulent. Choisissez-les, ou laissez le hasard."
           >
-            <label className="field variant-field">
-              <span>Nombre de cartes</span>
-              <select
-                value={options.cardCount ?? 2}
-                onChange={(e) =>
-                  setOptions((o) => ({ ...o, cardCount: Number(e.target.value) }))
-                }
-              >
-                {[2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {n} cartes
-                  </option>
-                ))}
-              </select>
-            </label>
+            {choixDesDeuxCartes}
           </VariantToggle>
     ),
     cardsPerso: (

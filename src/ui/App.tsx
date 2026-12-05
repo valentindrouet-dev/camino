@@ -136,7 +136,14 @@ export default function App() {
         : memorisee
     // Une carte retirée du jeu depuis la dernière partie ne doit pas rester
     // choisie en silence : sans ça, la partie démarrerait sans mission.
-    return base.cardId && !cardById(base.cardId) ? { ...base, cardId: undefined } : base
+    // Missions Multiples, c'est deux cartes : une configuration mémorisée à
+    // trois ou quatre redescend à deux.
+    return {
+      ...base,
+      cardId: base.cardId && cardById(base.cardId) ? base.cardId : undefined,
+      cardId2: base.cardId2 && cardById(base.cardId2) ? base.cardId2 : undefined,
+      cardCount: Math.min(base.cardCount ?? 1, 2),
+    }
   })
   const [showScale, setShowScale] = useState(false)
   /**

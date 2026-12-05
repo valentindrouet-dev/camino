@@ -108,6 +108,7 @@ export function clearVariants(options: GameOptions): GameOptions {
     useCards: false,
     cardCount: 1,
     cardId: undefined,
+    cardId2: undefined,
     personalCards: false,
     // DEFAULT_RULESET ne porte aucune variante : le barème repart officiel,
     // pose libre comprise.
@@ -292,13 +293,19 @@ export function createGame(config: GameConfig): GameState {
   const paquet = paquetDeCartes(ruleset)
   // Sans la variante, rien ne change : une carte retirée imposée par son
   // identifiant reste jouable, comme avant. Seules les cartes v2 sont écartées.
-  const demandee = config.options.cardId
-  const imposee = devV2
-    ? paquet.some((c) => c.id === demandee)
-      ? demandee
-      : undefined
-    : demandee && !demandee.startsWith('v2-')
-      ? demandee
+  const valable = (demandee?: string): string | undefined =>
+    devV2
+      ? paquet.some((c) => c.id === demandee)
+        ? demandee
+        : undefined
+      : demandee && !demandee.startsWith('v2-')
+        ? demandee
+        : undefined
+  const imposee = valable(config.options.cardId)
+  // Missions Multiples : la seconde carte peut être imposée elle aussi.
+  const imposee2 =
+    (config.options.cardCount ?? 1) >= 2 && valable(config.options.cardId2) !== imposee
+      ? valable(config.options.cardId2)
       : undefined
   let cardId: string | undefined
   let cardIds: string[] | undefined
@@ -309,8 +316,11 @@ export function createGame(config: GameConfig): GameState {
     })
   } else if (config.options.useCards) {
     const count = Math.max(1, Math.min(config.options.cardCount ?? 1, paquet.length))
-    const rest = rng.shuffle(paquet.map((c) => c.id).filter((id) => id !== imposee))
-    cardIds = [...(imposee ? [imposee] : []), ...rest].slice(0, count)
+    // Sans seconde carte imposée, le tirage est exactement celui d'avant.
+    const rest = rng.shuffle(paquet.map((c) => c.id).filter((id) => id !== imposee && id !== imposee2))
+    const premiere = imposee ?? rest.shift()
+    const seconde = imposee2 ?? rest.shift()
+    cardIds = [premiere, seconde, ...rest].filter((id): id is string => !!id).slice(0, count)
     cardId = cardIds[0]
   }
 

@@ -33,8 +33,8 @@ export function activeVariantInfos(options: GameOptions): VariantInfo[] {
   )
   add(
     options.useCards && (options.cardCount ?? 1) > 1,
-    `Missions Multiples (${options.cardCount ?? 2})`,
-    'Plusieurs cartes pour la table, leurs bonus se cumulent.',
+    'Missions Multiples',
+    'Deux cartes pour la table, leurs bonus se cumulent.',
   )
   add(
     !!options.personalCards,

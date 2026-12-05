@@ -15,6 +15,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.96',
+    date: '2026-12-05',
+    changes: [
+      'Missions Multiples, c’est désormais toujours deux cartes : le choix du nombre de cartes disparaît. Une configuration mémorisée à trois ou quatre cartes redescend à deux.',
+      'À sa place, deux menus, Mission 1 et Mission 2 : chaque carte se choisit, ou reste tirée au hasard. Une carte prise dans un menu disparaît de l’autre, on ne peut donc pas choisir deux fois la même. La longueur de la Mort subite et l’aperçu des deux cartes suivent juste dessous.',
+      'Sans seconde carte choisie, le tirage reste exactement celui d’avant : 264 parties rejouées sur l’ancien et le nouveau moteur sont identiques.',
+    ],
+  },
+  {
     version: '1.95',
     date: '2026-12-03',
     changes: [

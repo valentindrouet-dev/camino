@@ -338,6 +338,11 @@ export interface GameOptions {
   /** Première carte imposée ; sinon tirage au hasard selon la graine. */
   cardId?: string
   /**
+   * Missions Multiples : la seconde carte imposée. Laissée vide, elle est
+   * tirée au hasard ; égale à la première, elle est ignorée.
+   */
+  cardId2?: string
+  /**
    * Seuils choisis à la mise en place pour les cartes qui en demandent un
    * (Mort subite : longueur du chemin qui met fin à la partie).
    */
