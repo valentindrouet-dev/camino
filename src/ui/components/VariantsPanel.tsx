@@ -1,6 +1,14 @@
 import type React from "react";
 import { createContext, Fragment, useContext, useState } from "react";
-import { cardById, clearVariants, DEFAULT_RULESET, FAMILLES, familleDe, paquetDeCartes } from "../../engine/index.ts";
+import {
+  cardById,
+  clearVariants,
+  DEFAULT_RULESET,
+  FAMILLES,
+  familleDe,
+  missionsCompatibles,
+  paquetDeCartes,
+} from "../../engine/index.ts";
 import { DESCRIPTION_DEV_V2, DETAILS_DEV_V2 } from "../variantInfo.ts";
 import { Fenetre } from "./Fenetre.tsx";
 import type {
@@ -93,7 +101,12 @@ export function VariantsPanel({
   const libelle = (c: (typeof paquet)[number]) =>
     `${FAMILLES[familleDe(c)].pastille} ${c.id.startsWith("v2-") ? c.name : `${c.badge} — ${c.name}`}`;
 
-  /** Un menu de carte ; `exclue` est la carte déjà prise par l'autre menu. */
+  /**
+   * Un menu de carte ; `exclue` est la carte déjà prise par l'autre menu.
+   * En Dév v2, il ne propose que les missions qui vont avec elle : jamais
+   * deux de la même couleur, les blanches avec toutes. Choisir une carte qui
+   * contredit celle de l'autre menu remet celui-ci au hasard.
+   */
   const menuCarte = (
     titre: string,
     cle: "cardId" | "cardId2",
@@ -105,12 +118,22 @@ export function VariantsPanel({
         className={options[cle] && cardById(options[cle]!) ? `famille-${familleDe(cardById(options[cle]!)!)}` : ""}
         value={options[cle] ?? ""}
         onChange={(e) =>
-          setOptions((o) => ({ ...o, [cle]: e.target.value || undefined }))
+          setOptions((o) => {
+            const choisie = e.target.value || undefined;
+            const autre = cle === "cardId" ? "cardId2" : "cardId";
+            const a = choisie ? cardById(choisie) : undefined;
+            const b = o[autre] ? cardById(o[autre]) : undefined;
+            const garde = !a || !b || missionsCompatibles(a, b);
+            return { ...o, [cle]: choisie, ...(garde ? {} : { [autre]: undefined }) };
+          })
         }
       >
         <option value="">Tirée au hasard</option>
         {paquet
-          .filter((c) => c.id !== exclue)
+          .filter((c) => {
+            const autre = exclue ? cardById(exclue) : undefined;
+            return !autre || missionsCompatibles(c, autre);
+          })
           .map((c) => (
             <option key={c.id} value={c.id} className={`famille-${familleDe(c)}`}>
               {libelle(c)}
@@ -249,7 +272,11 @@ export function VariantsPanel({
                 ...(v ? { personalCards: false } : { cardId2: undefined }),
               }))
             }
-            description="Deux cartes pour la table, leurs bonus se cumulent. Choisissez-les, ou laissez le hasard."
+            description={
+              variants.devV2
+                ? "Deux cartes pour la table, leurs bonus se cumulent. Jamais deux de la même couleur ; les blanches vont avec toutes."
+                : "Deux cartes pour la table, leurs bonus se cumulent. Choisissez-les, ou laissez le hasard."
+            }
           >
             {choixDesDeuxCartes}
           </VariantToggle>

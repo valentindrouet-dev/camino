@@ -15,6 +15,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.00',
+    date: '2026-12-05',
+    changes: [
+      'Dév v2 applique la règle des couleurs : deux missions de même couleur ne se jouent jamais ensemble. Le blanc n’est pas une couleur : une mission blanche va avec toutes, blanche comprise.',
+      'Au tirage au hasard, la seconde mission est toujours d’une autre couleur que la première, ou blanche. Une mission choisie et une tirée au hasard suivent la même règle.',
+      'Missions Multiples : chaque menu ne propose que les missions qui vont avec celle de l’autre menu. Après une jaune, plus de jaune ; après une rose, plus de rose ; les blanches restent toujours proposées.',
+      'Une paire mémorisée qui contredit la règle repasse au hasard pour la seconde carte. Le jeu de la boîte, sans Dév v2, ne change pas : 264 parties rejouées sont identiques.',
+    ],
+  },
+  {
     version: '1.99',
     date: '2026-12-05',
     changes: [

@@ -118,21 +118,19 @@ test('Dév v2 met les Couleurs Équilibrées dans le sac', () => {
   assert.equal(sac.size, 97)
 })
 
-test('Dév v2 tire dans son paquet, et deux cartes à couleur ne visent jamais la même couleur', () => {
-  let paires = 0
+test('Dév v2 tire dans son paquet, sans jamais deux missions de la même couleur', () => {
+  let blanches = 0
   for (let g = 0; g < 300; g++) {
     const s = partie(options(`tirage-${g}`, { useCards: true, cardCount: 3 }, V2))
     assert.equal(s.cardIds.length, 3)
     for (const id of s.cardIds) assert.ok(id.startsWith('v2-'), id)
-    const colorees = s.cardIds.filter((id) => E.cardById(id).colorized)
-    const couleurs = colorees.map((id) => s.cardColors[id])
-    assert.equal(new Set(couleurs).size, couleurs.length, `${colorees} : ${couleurs}`)
-    if (colorees.length > 1) paires++
+    const couleurs = s.cardIds.map((id) => E.cardById(id).famille).filter((f) => f !== 'blanc')
+    assert.equal(new Set(couleurs).size, couleurs.length, `${s.cardIds} : ${couleurs}`)
+    if (couleurs.length < 3) blanches++
+    // Les deux cartes à couleur tirée sont bleues : elles ne sortent jamais ensemble.
+    assert.ok(s.cardIds.filter((id) => E.cardById(id).colorized).length <= 1)
   }
-  // Sans Couleur Interdite, deux cartes seulement tirent une couleur : Plus
-  // Grand Chemin et Chemins de cette Couleur. Elles sortent ensemble dans
-  // une partie sur trente environ.
-  assert.ok(paires > 5, `assez de parties avec deux cartes à couleur (${paires})`)
+  assert.ok(blanches > 30, `les blanches sortent aussi (${blanches})`)
 })
 
 test('Dév v2 ignore une carte de la boîte imposée, mais garde une carte v2 imposée', () => {

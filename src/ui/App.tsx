@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { cardById, clearVariants, createGame, randomSeed } from '../engine/index.ts'
+import { cardById, clearVariants, createGame, missionsCompatibles, randomSeed } from '../engine/index.ts'
 import type { GameConfig, GameOptions, GameState, PlayerConfig } from '../engine/index.ts'
 
 /** La configuration mémorisée porte, en plus, l'état des Réglages du jour. */
@@ -149,10 +149,14 @@ export default function App() {
     // choisie en silence : sans ça, la partie démarrerait sans mission.
     // Missions Multiples, c'est deux cartes : une configuration mémorisée à
     // trois ou quatre redescend à deux.
+    // En Dév v2, deux missions de la même couleur ne vont pas ensemble : une
+    // seconde carte mémorisée qui contredit la première repasse au hasard.
+    const premiere = cardById(base.cardId)
+    const seconde = cardById(base.cardId2)
     return {
       ...base,
-      cardId: base.cardId && cardById(base.cardId) ? base.cardId : undefined,
-      cardId2: base.cardId2 && cardById(base.cardId2) ? base.cardId2 : undefined,
+      cardId: premiere ? base.cardId : undefined,
+      cardId2: seconde && (!premiere || missionsCompatibles(premiere, seconde)) ? base.cardId2 : undefined,
       cardCount: Math.min(base.cardCount ?? 1, 2),
     }
   })

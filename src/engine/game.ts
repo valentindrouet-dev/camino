@@ -6,6 +6,7 @@ import {
   cardSeuil,
   cardTable,
   CARTES_V2,
+  missionsCompatibles,
   paquetDeCartes,
   playerCardIds,
   rulesetForPlayer,
@@ -318,9 +319,30 @@ export function createGame(config: GameConfig): GameState {
     const count = Math.max(1, Math.min(config.options.cardCount ?? 1, paquet.length))
     // Sans seconde carte imposée, le tirage est exactement celui d'avant.
     const rest = rng.shuffle(paquet.map((c) => c.id).filter((id) => id !== imposee && id !== imposee2))
-    const premiere = imposee ?? rest.shift()
-    const seconde = imposee2 ?? rest.shift()
-    cardIds = [premiere, seconde, ...rest].filter((id): id is string => !!id).slice(0, count)
+    if (!devV2) {
+      const premiere = imposee ?? rest.shift()
+      const seconde = imposee2 ?? rest.shift()
+      cardIds = [premiere, seconde, ...rest].filter((id): id is string => !!id).slice(0, count)
+    } else {
+      // Dév v2 : jamais deux missions de la même couleur (le blanc n'en est
+      // pas une). Une seconde carte imposée qui contredit la première est
+      // remplacée ; une carte tirée au hasard est la première du paquet
+      // mélangé qui va avec toutes les autres, imposées comprises.
+      const va = (a: string, b: string) => missionsCompatibles(cardById(a)!, cardById(b)!)
+      const imposees = [imposee, imposee2 && (!imposee || va(imposee, imposee2)) ? imposee2 : undefined]
+      cardIds = []
+      for (let rang = 0; rang < count; rang++) {
+        const fixe = imposees[rang]
+        if (fixe) {
+          cardIds.push(fixe)
+          continue
+        }
+        const autres = [...cardIds, ...imposees.slice(rang + 1).filter((id): id is string => !!id)]
+        const i = rest.findIndex((id) => autres.every((o) => va(id, o)))
+        if (i < 0) break
+        cardIds.push(rest.splice(i, 1)[0])
+      }
+    }
     cardId = cardIds[0]
   }
 

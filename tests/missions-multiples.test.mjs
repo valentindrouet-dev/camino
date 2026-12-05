@@ -52,3 +52,50 @@ test('sans seconde carte choisie, le tirage ne change pas', () => {
     assert.deepEqual(avec.bag, sans.bag)
   }
 })
+
+/* La règle des couleurs, Dév v2 ------------------------------------------ */
+
+const V2 = { devV2: true }
+const coul = (id) => E.cardById(id).famille
+const vont = (a, b) => coul(a) === 'blanc' || coul(b) === 'blanc' || coul(a) !== coul(b)
+
+test('règle des couleurs : au tirage, jamais deux missions de la même couleur', () => {
+  const vus = new Set()
+  for (let g = 0; g < 600; g++) {
+    const s = partie(`couleurs-${g}`, {}, V2)
+    const [a, b] = s.cardIds
+    assert.ok(vont(a, b), `${a} + ${b}`)
+    vus.add([coul(a), coul(b)].sort().join('+'))
+  }
+  // Toutes les rencontres permises arrivent, blanche + blanche comprise.
+  for (const p of ['blanc+blanc', 'blanc+jaune', 'blanc+bleu', 'blanc+rose', 'bleu+jaune', 'bleu+rose', 'jaune+rose'])
+    assert.ok(vus.has(p), p)
+  for (const p of ['jaune+jaune', 'bleu+bleu', 'rose+rose']) assert.ok(!vus.has(p), p)
+})
+
+test('règle des couleurs : une carte choisie, l’autre est tirée dans une autre couleur', () => {
+  for (let g = 0; g < 80; g++) {
+    const une = partie(`choisie-1-${g}`, { cardId: 'v2-exact-4' }, V2)
+    assert.equal(une.cardIds[0], 'v2-exact-4')
+    assert.notEqual(coul(une.cardIds[1]), 'jaune')
+    const deux = partie(`choisie-2-${g}`, { cardId2: 'v2-black-positive' }, V2)
+    assert.equal(deux.cardIds[1], 'v2-black-positive')
+    assert.notEqual(coul(deux.cardIds[0]), 'rose')
+  }
+})
+
+test('règle des couleurs : deux cartes choisies de la même couleur, la seconde est remplacée', () => {
+  for (let g = 0; g < 40; g++) {
+    const s = partie(`contredite-${g}`, { cardId: 'v2-exact-4', cardId2: 'v2-exact-5' }, V2)
+    assert.equal(s.cardIds[0], 'v2-exact-4')
+    assert.notEqual(s.cardIds[1], 'v2-exact-5')
+    assert.ok(vont(s.cardIds[0], s.cardIds[1]))
+  }
+  // Une blanche choisie avec n'importe quelle carte, elle, est gardée.
+  assert.deepEqual(partie('blanche', { cardId: 'v2-squares', cardId2: 'v2-corners' }, V2).cardIds, ['v2-squares', 'v2-corners'])
+})
+
+test('règle des couleurs : le jeu de la boîte n’est pas concerné', () => {
+  assert.deepEqual(partie('boite', { cardId: 'exact-4', cardId2: 'exact-5' }).cardIds, ['exact-4', 'exact-5'])
+  assert.equal(E.missionsCompatibles(E.cardById('exact-4'), E.cardById('exact-5')), true)
+})

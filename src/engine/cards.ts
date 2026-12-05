@@ -942,6 +942,17 @@ export const FAMILLES: Record<Famille, { nom: string; theme: string; pastille: s
   blanc: { nom: 'Blanc', theme: 'Libres', pastille: '🤍' },
 }
 
+/**
+ * Deux missions peuvent-elles se jouer ensemble ? Jamais deux fois la même,
+ * et, en Dév v2, jamais deux de la même couleur — le blanc n'en est pas une.
+ * Les cartes de la boîte n'ont pas de groupe : elles vont toutes ensemble.
+ */
+export function missionsCompatibles(a: MissionCard, b: MissionCard): boolean {
+  if (a.id === b.id) return false
+  if (!a.famille || !b.famille) return true
+  return a.famille === 'blanc' || b.famille === 'blanc' || a.famille !== b.famille
+}
+
 /** Couleur d'une carte : celle de son groupe en Dév v2, sinon celle de sa série. */
 export function familleDe(card: MissionCard): Famille {
   return card.famille ?? (card.ciel ? 'bleu' : card.extra ? 'rose' : 'jaune')
