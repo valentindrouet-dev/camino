@@ -20,8 +20,6 @@ export interface Fiche {
   note?: string
   /** Formulation proposée, pas encore validée. */
   reformulation?: string
-  /** Phrase à placer devant le texte de la carte (cartes du verso). */
-  preambule?: string
 }
 
 /** Date de la dernière mise à jour de ces fiches. */
@@ -29,8 +27,6 @@ export const MISE_A_JOUR = '2026-12-03'
 
 export const REGLE_COMMUNE =
   'Le noir ne compte jamais pour les missions, sauf si la carte le nomme. Ce n’est pas une couleur, et il ne forme pas de chemins.'
-
-const VERSO = 'Utilisez le verso de votre plateau (4 bords de couleurs différentes).'
 
 export const FICHES: Record<string, Fiche> = {
   'v2-exact-4': {
@@ -83,7 +79,6 @@ export const FICHES: Record<string, Fiche> = {
   'v2-matching-edge': {
     statut: 'valide',
     unite: 'par tuile',
-    note: 'Jouée sur le verso aux 4 bords de couleur, elle devient la B01.',
   },
   'v2-secret-color': {
     statut: 'valide',
@@ -105,25 +100,6 @@ export const FICHES: Record<string, Fiche> = {
     points: 'Victoire',
     note: '9 tuiles par défaut, 10 au choix.',
   },
-  'v2-border-colors': {
-    statut: 'en-cours',
-    preambule: VERSO,
-    note: 'Seulement avec la variante Bords 4 Couleurs.',
-  },
-}
-
-/**
- * La B01 n'est pas une carte à part dans l'application : c'est la Mission 14
- * jouée sur le verso. La page la montre tout de même, comme la liste.
- */
-export const B01 = {
-  numero: 'B01',
-  nom: 'Bord de Couleur Identique',
-  badge: '+2',
-  points: '+2 par tuile',
-  texte: `${VERSO} +2 points par tuile qui touche au moins un bord de votre plateau avec une couleur identique.`,
-  statut: 'en-cours' as Statut,
-  note: 'Dans l’application, c’est la Mission 14 jouée avec les Bords 4 Couleurs.',
 }
 
 export const RETIREES: { nom: string; raison: string }[] = [
@@ -132,4 +108,8 @@ export const RETIREES: { nom: string; raison: string }[] = [
     raison: 'Frustrante, et contraire à trop d’autres missions. Par les angles prend son numéro.',
   },
   { nom: 'Enfermement', raison: 'Trop dure, et elle fait revenir la notion de quart de tuile.' },
+  {
+    nom: 'Missions B01 et B02',
+    raison: 'Pensées pour le verso aux 4 bords de couleur : retirées le 5 décembre 2026.',
+  },
 ]

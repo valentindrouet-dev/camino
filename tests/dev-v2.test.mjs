@@ -78,10 +78,10 @@ test('le paquet v2 : 18 cartes, Par les angles revient, Couleur Interdite et Enf
     p.map((c) => c.name.match(/^Mission (\d\d) —/)?.[1]),
     Array.from({ length: 18 }, (_, i) => String(i + 1).padStart(2, '0')),
   )
-  assert.ok(!p.some((c) => c.id === 'v2-border-colors'), 'pas de carte des bords sans les Bords 4 Couleurs')
+  // Les missions B sont retirées : les Bords 4 Couleurs n'ajoutent plus de carte.
   const avecBords = E.paquetDeCartes({ ...E.DEFAULT_RULESET, variants: { ...V2, quadBorders: true } })
-  assert.equal(avecBords.length, 19)
-  assert.ok(avecBords.some((c) => c.id === 'v2-border-colors'))
+  assert.equal(avecBords.length, 18)
+  assert.equal(E.cardById('v2-border-colors'), undefined)
 })
 
 test('les cartes v2 portent les noms et les textes de la liste de développement', () => {
@@ -91,7 +91,6 @@ test('les cartes v2 portent les noms et les textes de la liste de développement
   assert.equal(t('v2-corners').name, 'Mission 16 — Par les angles (+6)')
   assert.equal(t('v2-secret-color').name, 'Mission 15 — Couleur Secrète (×2)')
   assert.equal(t('v2-sudden-death').name, 'Mission 18 — Mort subite', 'pas de valeur entre parenthèses')
-  assert.equal(t('v2-border-colors').name, 'Mission B02 — 4 Couleurs du Plateau (+8)')
   for (const c of E.CARTES_V2) {
     const valeur = c.name.match(/\(([^)]+)\)$/)?.[1]
     if (valeur) assert.equal(valeur, c.badge, `${c.name} : la valeur du nom est celle de la carte`)
@@ -124,7 +123,7 @@ test('Dév v2 tire dans son paquet, et deux cartes à couleur ne visent jamais l
   for (let g = 0; g < 300; g++) {
     const s = partie(options(`tirage-${g}`, { useCards: true, cardCount: 3 }, V2))
     assert.equal(s.cardIds.length, 3)
-    for (const id of s.cardIds) assert.ok(id.startsWith('v2-') && id !== 'v2-border-colors', id)
+    for (const id of s.cardIds) assert.ok(id.startsWith('v2-'), id)
     const colorees = s.cardIds.filter((id) => E.cardById(id).colorized)
     const couleurs = colorees.map((id) => s.cardColors[id])
     assert.equal(new Set(couleurs).size, couleurs.length, `${colorees} : ${couleurs}`)
@@ -247,25 +246,6 @@ test('Couleur Interdite : elle ne compte ni pour Plus Grand Chemin ni pour Bord 
     assert.equal(E.cardById('v2-purple-longest').evaluate(ctx(avec)).points, 0, `plus grand chemin ${couleur} interdit`)
   }
   assert.ok(moins, 'au moins une couleur interdite retire des tuiles assorties')
-})
-
-/* ------------------------------------------------------------------------- */
-/* 4 Couleurs du Plateau                                                     */
-/* ------------------------------------------------------------------------- */
-
-test('4 Couleurs du Plateau : +8 si les quatre couleurs des bords marquent', () => {
-  let huit = 0
-  for (let g = 0; g < 8; g++) {
-    const { s, stats } = finale('v2-border-colors', `b02-${g}`, { quadBorders: true })
-    stats.forEach((st, i) => {
-      const cotes = s.players[i].board.borders.sides
-      const marquees = new Set(chemins(st.breakdown).map((z) => z.color))
-      const attendu = cotes.every((c) => marquees.has(c)) ? 8 : 0
-      assert.equal(st.breakdown.cardPoints, attendu)
-      if (attendu) huit++
-    })
-  }
-  assert.ok(huit > 0)
 })
 
 test('Cinq Couleurs v2 : exactement 5 couleurs, la sixième coûte le bonus', () => {

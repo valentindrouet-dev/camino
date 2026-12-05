@@ -152,13 +152,18 @@ export const REGLAGES_VIDES: Reglages = { groupesMasques: [], variantesMasquees:
  * navigateur de chacun, c'est le SEUL moyen d'agir sur la table entière : les
  * cases cochées ici, dans le code, partent avec la version publiée.
  *
- * Sont écartées d'origine : la famille des variantes non conservées, trois
- * options d'affichage qui ne servent qu'au réglage — dernière tuile, indices,
+ * Sont écartées d'origine : la famille des variantes non conservées, les
+ * familles Tuiles, Plateaux et Score (5 décembre 2026 : l'accueil ne garde
+ * que le développement, les cartes missions et les symboles), trois options
+ * d'affichage qui ne servent qu'au réglage — dernière tuile, indices,
  * graine — et dix variantes qui alourdissent la table sans être demandées.
  * Aucune n'est supprimée : la page Réglages les remet toutes d'un clic.
  */
+/** Familles masquées à l'accueil depuis la v1.98. */
+const MASQUEES_V5 = ['TUILES', 'PLATEAUX', 'SCORE']
+
 export const REGLAGES_DEFAUT: Reglages = {
-  groupesMasques: ['NON CONSERVÉES'],
+  groupesMasques: ['NON CONSERVÉES', ...MASQUEES_V5],
   variantesMasquees: [
     'optDerniere',
     'optIndices',
@@ -182,22 +187,39 @@ export const REGLAGES_DEFAUT: Reglages = {
  * chacun repart de REGLAGES_DEFAUT. On le change donc quand — et seulement
  * quand — le réglage d'origine doit primer sur les choix déjà faits.
  */
-const CLE_STOCKAGE = 'camino.reglages.v4'
+const CLE_STOCKAGE = 'camino.reglages.v5'
 const CLES_ANCIENNES = ['camino.reglages.v1', 'camino.reglages.v2', 'camino.reglages.v3']
+/**
+ * La v4 n'est pas jetée : on garde ce que chacun y avait choisi, et on y
+ * ajoute seulement les familles masquées depuis (MASQUEES_V5).
+ */
+const CLE_V4 = 'camino.reglages.v4'
+
+function lire(brut: string): Reglages {
+  const r = JSON.parse(brut) as Partial<Reglages>
+  return {
+    groupesMasques: Array.isArray(r.groupesMasques) ? r.groupesMasques : [],
+    variantesMasquees: Array.isArray(r.variantesMasquees) ? r.variantesMasquees : [],
+    deplacees: r.deplacees && typeof r.deplacees === 'object' ? r.deplacees : {},
+  }
+}
 
 export function chargerReglages(): Reglages {
   try {
     // Les réglages d'une version précédente ne valent plus : on fait le ménage.
     for (const vieille of CLES_ANCIENNES) localStorage.removeItem(vieille)
     const brut = localStorage.getItem(CLE_STOCKAGE)
-    // Rien de mémorisé : c'est un nouveau venu, il voit ce que le site propose.
-    if (!brut) return REGLAGES_DEFAUT
-    const r = JSON.parse(brut) as Partial<Reglages>
-    return {
-      groupesMasques: Array.isArray(r.groupesMasques) ? r.groupesMasques : [],
-      variantesMasquees: Array.isArray(r.variantesMasquees) ? r.variantesMasquees : [],
-      deplacees: r.deplacees && typeof r.deplacees === 'object' ? r.deplacees : {},
+    if (brut) return lire(brut)
+    const v4 = localStorage.getItem(CLE_V4)
+    if (v4) {
+      const r = lire(v4)
+      const migres = { ...r, groupesMasques: [...new Set([...r.groupesMasques, ...MASQUEES_V5])] }
+      enregistrerReglages(migres)
+      localStorage.removeItem(CLE_V4)
+      return migres
     }
+    // Rien de mémorisé : c'est un nouveau venu, il voit ce que le site propose.
+    return REGLAGES_DEFAUT
   } catch {
     return REGLAGES_DEFAUT
   }

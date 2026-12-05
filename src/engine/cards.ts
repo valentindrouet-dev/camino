@@ -76,7 +76,7 @@ export interface MissionCard {
   extra?: boolean
   /** Troisième série, en bleu ciel. */
   ciel?: boolean
-  /** Dév v2 : numéro de la carte dans la liste (« 01 », « B02 »). */
+  /** Dév v2 : numéro de la carte dans la liste (« 01 » à « 18 »). */
   numero?: string
   /** Dév v2 : le nom seul, sans numéro ni valeur. */
   nomCourt?: string
@@ -104,8 +104,6 @@ export interface MissionCard {
   atteint?(ctx: CardContext): boolean
   /** Carte de Dév v2 : identifiant de la carte de la boîte dont elle dérive. */
   base?: string
-  /** N'entre dans le paquet que si la variante Bords 4 Couleurs est active. */
-  bordsQuatreCouleurs?: boolean
   evaluate(ctx: CardContext): CardResult
 }
 
@@ -916,7 +914,8 @@ export const CARDS: MissionCard[] = TOUTES_LES_CARTES.filter((c) => !RETIREES.ha
 //  - Mort Subite : chemin de 9 tuiles, 10 au choix ;
 //  - Couleur Interdite et Enfermement sont retirées ; Par les angles prend
 //    la place de la mission 16 (réunion du 2 décembre 2026) ;
-//  - 4 Couleurs du Plateau, nouvelle, seulement avec les Bords 4 Couleurs.
+//  - les missions B, pensées pour le verso aux 4 bords de couleur, sont
+//    retirées (5 décembre 2026).
 //
 // Chaque carte porte son nom complet de la liste : « Mission 01 — Chemins de
 // 4 Tuiles (+4) ». La variante Couleur Interdite, elle, existe toujours : une
@@ -1179,41 +1178,12 @@ export const CARTES_V2: MissionCard[] = [
       )
     },
   }),
-  {
-    id: 'v2-border-colors',
-    name: nomCompletV2('B02', '4 Couleurs du Plateau', '+8'),
-    numero: 'B02',
-    nomCourt: '4 Couleurs du Plateau',
-    famille: 'bleu',
-    badge: '+8',
-    ciel: true,
-    bordsQuatreCouleurs: true,
-    text: '+8 points si vous marquez des points dans les 4 couleurs des bords de votre plateau.',
-    outlook(ctx) {
-      const b = ctx.board.borders
-      if (b?.kind !== 'quad') return 0
-      const marquees = new Set(paths(ctx).map((z) => z.color))
-      return (8 * b.sides.filter((c) => marquees.has(c)).length) / 4
-    },
-    evaluate(ctx) {
-      const b = ctx.board.borders
-      if (b?.kind !== 'quad') return { points: 0, detail: 'sans les Bords 4 Couleurs' }
-      const marquees = new Set(paths(ctx).map((z) => z.color))
-      const n = b.sides.filter((c) => marquees.has(c)).length
-      return n === 4
-        ? { points: 8, detail: 'les 4 couleurs des bords marquent' }
-        : { points: 0, detail: `${n} couleur${n > 1 ? 's' : ''} des bords sur 4` }
-    },
-  },
 ]
 
-/**
- * Le paquet de cartes d'une partie : celui de la boîte, ou celui de Dév v2 —
- * avec sa carte des Bords 4 Couleurs seulement quand ces bords sont en jeu.
- */
+/** Le paquet de cartes d'une partie : celui de la boîte, ou celui de Dév v2. */
 export function paquetDeCartes(ruleset?: Ruleset): MissionCard[] {
   if (!ruleset?.variants?.devV2) return CARDS
-  return CARTES_V2.filter((c) => !c.bordsQuatreCouleurs || ruleset.variants?.quadBorders)
+  return CARTES_V2
 }
 
 /**

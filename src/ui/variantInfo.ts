@@ -6,12 +6,21 @@ export interface VariantInfo {
 }
 
 /** Ce que fait Dév v2 — le même texte sur l'accueil et en cours de partie. */
-export const DESCRIPTION_DEV_V2 =
-  'La boîte selon la liste de développement. Tuiles : les Couleurs Équilibrées remplacent les douze doubles. ' +
-  'Cartes missions, nommées comme dans la liste (« Mission 01 — Chemins de 4 Tuiles (+4) ») : Chemins de 4, 5 et 6 Tuiles ' +
-  'à +4, +5, +6, chemins d’exactement 4, 5, 6 tuiles ; Cinq Couleurs, exactement 5 couleurs ; Plus Grand Chemin à +8 ; ' +
-  '2 Chemins d’une même Couleur ; Le Plus de Zones Noires ; Mort subite à 9 tuiles, 10 au choix ; Par les angles revient, ' +
-  'Couleur Interdite et Enfermement sortent ; 4 Couleurs du Plateau avec les Bords 4 Couleurs.'
+export const DESCRIPTION_DEV_V2 = 'La boîte selon la liste de développement.'
+
+/** Le détail de Dév v2, derrière le « ? » de sa case. */
+export const DETAILS_DEV_V2: string[] = [
+  'Tuiles : les Couleurs Équilibrées remplacent les douze tuiles doubles.',
+  'Cartes missions nommées comme dans la liste : « Mission 01 — Chemins de 4 Tuiles (+4) ».',
+  'Chemins de 4, 5 et 6 Tuiles : +4, +5 et +6, pour des chemins d’exactement 4, 5 et 6 tuiles.',
+  'Cinq Couleurs : exactement 5 couleurs.',
+  'Plus Grand Chemin : +8, égalité +4.',
+  '2 Chemins d’une même Couleur : 2 chemins au lieu de 3, +10.',
+  'Le Plus de Zones Noires remplace Le Moins de Zones Noires.',
+  'Mort subite : 9 tuiles par défaut, 10 au choix.',
+  'Par les angles revient en Mission 16. Couleur Interdite, Enfermement et les missions B sortent.',
+  'Couleurs des cartes : jaune, bleu et rose ; deux missions de même couleur ne se jouent pas ensemble. Les blanches se jouent avec toutes.',
+]
 
 /**
  * Variantes actives d'une partie, avec leur description — pour le rappel dans

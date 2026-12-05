@@ -115,6 +115,22 @@
   display: contents;
 }
 
+/*
+ * Petite tablette en portrait (iPad mini : 744 px, anciens iPad : 768 px) :
+ * les liens raccourcis ne suffisent pas, on resserre les espaces pour que la
+ * barre tienne sur une ligne.
+ */
+@media (min-width: 701px) and (max-width: 800px) {
+  .topbar {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .topbar .btn.small {
+    padding: 5px 9px;
+  }
+}
+
 @media (max-width: 700px) {
   .topbar {
     position: sticky;
@@ -160,6 +176,15 @@
     text-align: left;
     padding: 10px 12px;
     font-size: 14px;
+  }
+
+  /* Le menu déplié a la place : les liens y gardent leur nom entier. */
+  .topbar-liens.ouvert .lien-court {
+    display: none;
+  }
+
+  .topbar-liens.ouvert .lien-long {
+    display: inline;
   }
 
   /*

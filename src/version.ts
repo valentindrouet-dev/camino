@@ -15,6 +15,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.98',
+    date: '2026-12-05',
+    changes: [
+      'Barre du haut sur une seule ligne, iPad compris : Laboratoire devient Labo, Développement devient Dev, Versions devient Vers. Le nom entier reste au survol, et dans le menu ☰ du téléphone.',
+      'Dév v2 : sous la case, une phrase au lieu du long descriptif. Le détail des changements s’ouvre dans une petite fenêtre, avec le « ? » à côté de la case.',
+      'Accueil : les familles Tuiles, Plateaux et Score ne s’affichent plus. Restent Développement, Cartes missions et Symboles. Le Laboratoire montre toujours tout, et la page Réglages peut les remettre. Les réglages déjà faits sont gardés.',
+      'Les missions B, pensées pour le verso aux 4 bords de couleur, sont retirées du paquet Dév v2 et de la page Missions.',
+    ],
+  },
+  {
     version: '1.97',
     date: '2026-12-05',
     changes: [

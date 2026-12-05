@@ -129,6 +129,11 @@ code {
   display: block;
 }
 
+/* Libellés de la barre : la version courte, sauf dans le menu du téléphone. */
+.lien-long {
+  display: none;
+}
+
 .topbar .spacer {
   flex: 1;
 }
@@ -1790,6 +1795,66 @@ button.mission-card.selected {
 
 .variant .toggle {
   align-self: flex-start;
+}
+
+/* Le bouton et son « ? » côte à côte. */
+.variant-ligne {
+  gap: 6px;
+}
+
+.btn.small.variant-aide {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  font-weight: 800;
+  color: var(--accent-ink);
+}
+
+/* ------------------------------------------------------------- fenêtres */
+
+.fenetre-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(51, 41, 31, 0.35);
+}
+
+.fenetre {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 16px 40px rgba(80, 60, 20, 0.25);
+  padding: 16px 18px 18px;
+}
+
+.fenetre-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fenetre-tete h3 {
+  margin: 0;
+}
+
+.fenetre-liste {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.fenetre-liste li + li {
+  margin-top: 6px;
 }
 
 .variant-desc {

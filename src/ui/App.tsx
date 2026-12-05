@@ -522,8 +522,8 @@ export default function App() {
           </button>
         )}
         {screen !== 'game' && screen !== 'lab' && screen !== 'archive' && (
-          <button className="btn small ghost" onClick={() => setScreen('lab')}>
-            Laboratoire
+          <button className="btn small ghost" onClick={() => setScreen('lab')} title="Laboratoire">
+            <Lien court="Labo" long="Laboratoire" />
           </button>
         )}
         {screen !== 'game' && screen !== 'missions' && (
@@ -539,14 +539,14 @@ export default function App() {
           <button
             className="btn small ghost"
             onClick={() => setScreen('dev')}
-            title="Tout ce qu’il reste à valider pour finir le jeu"
+            title="Développement : tout ce qu’il reste à valider pour finir le jeu"
           >
-            Développement
+            <Lien court="Dev" long="Développement" />
           </button>
         )}
         {screen !== 'game' && screen !== 'versions' && (
-          <button className="btn small ghost" onClick={() => setScreen('versions')}>
-            Versions
+          <button className="btn small ghost" onClick={() => setScreen('versions')} title="Versions">
+            <Lien court="Vers." long="Versions" />
           </button>
         )}
         {screen !== 'game' && screen !== 'scan' && (
@@ -671,5 +671,19 @@ export default function App() {
         />
       )}
     </div>
+  )
+}
+
+/**
+ * Libellé d'un lien de la barre du haut : court dans la barre, pour qu'elle
+ * tienne sur une ligne, entier dans le menu déplié du téléphone, qui a la
+ * place (voir mobile.css).
+ */
+function Lien({ court, long }: { court: string; long: string }) {
+  return (
+    <>
+      <span className="lien-court">{court}</span>
+      <span className="lien-long">{long}</span>
+    </>
   )
 }

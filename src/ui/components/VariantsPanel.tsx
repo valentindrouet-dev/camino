@@ -1,7 +1,8 @@
 import type React from "react";
 import { createContext, Fragment, useContext, useState } from "react";
 import { cardById, clearVariants, DEFAULT_RULESET, FAMILLES, familleDe, paquetDeCartes } from "../../engine/index.ts";
-import { DESCRIPTION_DEV_V2 } from "../variantInfo.ts";
+import { DESCRIPTION_DEV_V2, DETAILS_DEV_V2 } from "../variantInfo.ts";
+import { Fenetre } from "./Fenetre.tsx";
 import type {
   GameOptions,
   Ruleset,
@@ -204,6 +205,16 @@ export function VariantsPanel({
               })
             }
             description={DESCRIPTION_DEV_V2}
+            aide={{
+              titre: "Dév v2 : ce qui change",
+              contenu: (
+                <ul className="fenetre-liste">
+                  {DETAILS_DEV_V2.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              ),
+            }}
           />
     ),
     cards: (
@@ -778,6 +789,7 @@ function VariantToggle({
   on,
   onChange,
   description,
+  aide,
   children,
 }: {
   /** Clé du catalogue : c'est par elle que les Réglages la masquent. */
@@ -788,12 +800,33 @@ function VariantToggle({
   description: string;
   /** Réglages propres à la variante, dépliés juste sous le bouton. */
   children?: React.ReactNode;
+  /** Détail derrière un « ? » à côté du bouton, dans une petite fenêtre. */
+  aide?: { titre: string; contenu: React.ReactNode };
 }) {
   const visible = useContext(Visibilite);
+  const [aideOuverte, setAideOuverte] = useState(false);
   if (!visible(cle)) return null;
   return (
     <div className={`variant ${on ? "on" : ""}`}>
-      <Toggle label={label} on={on} onChange={onChange} />
+      <div className="row variant-ligne">
+        <Toggle label={label} on={on} onChange={onChange} />
+        {aide && (
+          <button
+            type="button"
+            className="btn small variant-aide"
+            onClick={() => setAideOuverte(true)}
+            aria-label={`${label} : le détail`}
+            title="Le détail"
+          >
+            ?
+          </button>
+        )}
+      </div>
+      {aide && aideOuverte && (
+        <Fenetre titre={aide.titre} onClose={() => setAideOuverte(false)}>
+          {aide.contenu}
+        </Fenetre>
+      )}
       {on && <p className="variant-desc">{description}</p>}
       {on && children}
     </div>

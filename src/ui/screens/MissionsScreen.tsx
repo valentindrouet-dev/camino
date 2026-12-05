@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CARTES_V2, cardText, FAMILLES, familleDe } from '../../engine/index.ts'
 import type { Famille, MissionCard } from '../../engine/index.ts'
 import { CLASSE_FAMILLE } from '../components/MissionCard.tsx'
-import { B01, FICHES, MISE_A_JOUR, REGLE_COMMUNE, RETIREES } from '../missions.ts'
+import { FICHES, MISE_A_JOUR, REGLE_COMMUNE, RETIREES } from '../missions.ts'
 import type { Fiche, Statut } from '../missions.ts'
 
 interface Props {
@@ -25,8 +25,7 @@ function points(card: MissionCard, fiche: Fiche): string {
  */
 export function MissionsScreen({ onBack }: Props) {
   const [message, setMessage] = useState<string | null>(null)
-  const plateau = CARTES_V2.filter((c) => !c.bordsQuatreCouleurs)
-  const verso = CARTES_V2.filter((c) => c.bordsQuatreCouleurs)
+  const plateau = CARTES_V2
   const validees = plateau.filter((c) => FICHES[c.id]?.statut === 'valide').length
 
   const partager = async () => {
@@ -89,23 +88,6 @@ export function MissionsScreen({ onBack }: Props) {
         ))}
       </div>
 
-      <h3 className="missions-section">Avec la variante Bords 4 Couleurs</h3>
-      <div className="missions-liste">
-        <FicheVue
-          numero={B01.numero}
-          nom={B01.nom}
-          badge={B01.badge}
-          famille="blanc"
-          points={B01.points}
-          texte={B01.texte}
-          statut={B01.statut}
-          note={B01.note}
-        />
-        {verso.map((c) => (
-          <FicheMission key={c.id} card={c} fiche={FICHES[c.id]} />
-        ))}
-      </div>
-
       <h3 className="missions-section">Retirées</h3>
       <ul className="missions-retirees">
         {RETIREES.map((r) => (
@@ -127,7 +109,7 @@ function FicheMission({ card, fiche }: { card: MissionCard; fiche: Fiche }) {
       badge={card.badge}
       famille={familleDe(card)}
       points={points(card, fiche)}
-      texte={fiche.preambule ? `${fiche.preambule} ${texte}` : texte}
+      texte={texte}
       statut={fiche.statut}
       note={fiche.note}
       reformulation={fiche.reformulation}
