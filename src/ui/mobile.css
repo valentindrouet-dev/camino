@@ -287,6 +287,51 @@
   }
 }
 
+/*
+ * TABLETTE en portrait (744 à 1024 px) : le panneau des joueurs n'a que 350
+ * à 490 px. Sur une seule ligne, couleurs et profil ne laissaient au nom que
+ * 8 à 19 px — on ne le voyait plus. Dès que le panneau est étroit, chaque
+ * joueur prend deux rangées, comme sur téléphone : le nom sur toute la
+ * largeur, puis les couleurs et le profil.
+ */
+.joueurs-panneau {
+  container-type: inline-size;
+}
+
+@media (max-width: 1024px) {
+  @container (max-width: 500px) {
+    .player-row {
+      grid-template-columns: auto minmax(0, 1fr) 34px;
+      grid-template-areas:
+        'nom nom retirer'
+        'couleurs profil profil';
+      gap: 8px 10px;
+    }
+
+    .player-row > input {
+      grid-area: nom;
+    }
+
+    .player-row > .color-picker {
+      grid-area: couleurs;
+    }
+
+    .player-row > select {
+      grid-area: profil;
+    }
+
+    .player-row > .retirer-joueur {
+      grid-area: retirer;
+      width: 34px;
+      min-width: 0;
+      height: 34px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+  }
+}
+
 /* ------------------------------------------------------------ les variantes */
 
 /*

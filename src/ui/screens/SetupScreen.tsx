@@ -153,7 +153,7 @@ export function SetupScreen({
 
       <div className="grid-2">
         <div className="stack">
-        <div className="panel stack">
+        <div className="panel stack joueurs-panneau">
           {/*
             Cet emballage vaut `display: contents` partout sauf sur téléphone :
             au-dessus, tout se dispose exactement comme s'il n'existait pas.

@@ -15,6 +15,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.99',
+    date: '2026-12-05',
+    changes: [
+      'Accueil sur iPad en portrait : le nom des joueurs se voit et se modifie de nouveau. Chaque joueur prend deux rangées, le nom sur toute la largeur avec la croix, puis les couleurs et le profil. Le champ du nom passe de 8 à 19 px de large à plus de 270 px. En paysage et sur ordinateur, rien ne change.',
+    ],
+  },
+  {
     version: '1.98',
     date: '2026-12-05',
     changes: [
