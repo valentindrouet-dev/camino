@@ -15,6 +15,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.01',
+    date: '2026-12-14',
+    changes: [
+      'Les pastilles de couleur des missions sont des carrés au lieu de cœurs : 🟨 jaune, 🟦 bleu, 🟪 rose et ⬜ blanc, dans les menus comme sur la page Missions. Il n’existe pas de carré rose : le rose prend le carré violet, le plus proche.',
+    ],
+  },
+  {
     version: '2.00',
     date: '2026-12-05',
     changes: [

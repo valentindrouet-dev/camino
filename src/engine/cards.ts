@@ -935,11 +935,16 @@ function carteDeBase(id: string): MissionCard {
  */
 export type Famille = 'jaune' | 'bleu' | 'rose' | 'blanc'
 
+/*
+ * Les pastilles sont des carrés emoji : dans un menu d'iPhone ou d'iPad,
+ * c'est la seule couleur qui s'affiche à coup sûr. Il n'existe pas de carré
+ * rose : le rose prend le carré violet, le plus proche.
+ */
 export const FAMILLES: Record<Famille, { nom: string; theme: string; pastille: string }> = {
-  jaune: { nom: 'Jaune', theme: 'Chemins', pastille: '💛' },
-  bleu: { nom: 'Bleu', theme: 'Couleurs', pastille: '💙' },
-  rose: { nom: 'Rose', theme: 'Noir', pastille: '🩷' },
-  blanc: { nom: 'Blanc', theme: 'Libres', pastille: '🤍' },
+  jaune: { nom: 'Jaune', theme: 'Chemins', pastille: '🟨' },
+  bleu: { nom: 'Bleu', theme: 'Couleurs', pastille: '🟦' },
+  rose: { nom: 'Rose', theme: 'Noir', pastille: '🟪' },
+  blanc: { nom: 'Blanc', theme: 'Libres', pastille: '⬜' },
 }
 
 /**
