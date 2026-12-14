@@ -1882,6 +1882,15 @@ button.mission-card.selected {
   max-width: 360px;
 }
 
+/* Deux missions de même couleur choisies à la main : un mot, pas une alarme. */
+.carte-alerte {
+  margin: 2px 0 4px 9px;
+  max-width: 360px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent-ink);
+}
+
 /*
  * La couleur de la carte, sur le menu fermé et sur chaque ligne (les menus
  * d'iPhone et d'iPad ignorent le fond des lignes : la pastille suffit).

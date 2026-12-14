@@ -103,9 +103,8 @@ export function VariantsPanel({
 
   /**
    * Un menu de carte ; `exclue` est la carte déjà prise par l'autre menu.
-   * En Dév v2, il ne propose que les missions qui vont avec elle : jamais
-   * deux de la même couleur, les blanches avec toutes. Choisir une carte qui
-   * contredit celle de l'autre menu remet celui-ci au hasard.
+   * Toutes les autres restent proposées, même de la même couleur : la règle
+   * des couleurs vaut pour le hasard, pas pour qui teste une paire exprès.
    */
   const menuCarte = (
     titre: string,
@@ -118,22 +117,12 @@ export function VariantsPanel({
         className={options[cle] && cardById(options[cle]!) ? `famille-${familleDe(cardById(options[cle]!)!)}` : ""}
         value={options[cle] ?? ""}
         onChange={(e) =>
-          setOptions((o) => {
-            const choisie = e.target.value || undefined;
-            const autre = cle === "cardId" ? "cardId2" : "cardId";
-            const a = choisie ? cardById(choisie) : undefined;
-            const b = o[autre] ? cardById(o[autre]) : undefined;
-            const garde = !a || !b || missionsCompatibles(a, b);
-            return { ...o, [cle]: choisie, ...(garde ? {} : { [autre]: undefined }) };
-          })
+          setOptions((o) => ({ ...o, [cle]: e.target.value || undefined }))
         }
       >
         <option value="">Tirée au hasard</option>
         {paquet
-          .filter((c) => {
-            const autre = exclue ? cardById(exclue) : undefined;
-            return !autre || missionsCompatibles(c, autre);
-          })
+          .filter((c) => c.id !== exclue)
           .map((c) => (
             <option key={c.id} value={c.id} className={`famille-${familleDe(c)}`}>
               {libelle(c)}
@@ -193,10 +182,23 @@ export function VariantsPanel({
    * Missions Multiples : toujours deux cartes, chacune choisie ou tirée au
    * hasard. Une carte prise dans un menu disparaît de l'autre.
    */
+  const carte1 = cardById(options.cardId);
+  const carte2 = cardById(options.cardId2);
+  /** Deux missions choisies que la règle des couleurs n'aurait pas réunies. */
+  const horsRegle =
+    carte1?.famille && carte2?.famille && !missionsCompatibles(carte1, carte2)
+      ? FAMILLES[carte1.famille]
+      : null;
   const choixDesDeuxCartes = (
     <>
       {menuCarte("Mission 1", "cardId", options.cardId2)}
       {menuCarte("Mission 2", "cardId2", options.cardId)}
+      {horsRegle && (
+        <p className="carte-alerte" role="status">
+          {horsRegle.pastille} Deux missions {horsRegle.nom.toLowerCase()}s : le tirage ne
+          les réunirait jamais. Partie possible, hors règle.
+        </p>
+      )}
       {detailsCartes([options.cardId, options.cardId2])}
     </>
   );
@@ -274,7 +276,7 @@ export function VariantsPanel({
             }
             description={
               variants.devV2
-                ? "Deux cartes pour la table, leurs bonus se cumulent. Jamais deux de la même couleur ; les blanches vont avec toutes."
+                ? "Deux cartes pour la table, leurs bonus se cumulent. Le hasard ne tire jamais deux missions de la même couleur ; choisies à la main, tout est permis."
                 : "Deux cartes pour la table, leurs bonus se cumulent. Choisissez-les, ou laissez le hasard."
             }
           >

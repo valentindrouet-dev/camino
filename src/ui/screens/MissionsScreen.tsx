@@ -70,7 +70,8 @@ export function MissionsScreen({ onBack }: Props) {
         <p>
           <strong>Couleurs</strong> Deux missions de même couleur ne se jouent jamais ensemble.
           Le blanc n’est pas une couleur : une mission blanche se joue avec toutes, blanche
-          comprise. Le tirage et les menus de Dév v2 respectent cette règle.
+          comprise. Le tirage de Dév v2 respecte cette règle ; les menus de choix permettent
+          de l’enfreindre, pour tester.
         </p>
         <div className="row wrap">
           {(Object.keys(FAMILLES) as Famille[]).map((f) => (

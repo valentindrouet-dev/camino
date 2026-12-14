@@ -19,7 +19,7 @@ export const DETAILS_DEV_V2: string[] = [
   'Le Plus de Zones Noires remplace Le Moins de Zones Noires.',
   'Mort subite : 9 tuiles par défaut, 10 au choix.',
   'Par les angles revient en Mission 16. Couleur Interdite, Enfermement et les missions B sortent.',
-  'Couleurs des cartes : jaune, bleu, rose et blanc. Deux missions de même couleur ne se jouent jamais ensemble, au tirage comme dans les menus ; les blanches vont avec toutes.',
+  'Couleurs des cartes : jaune, bleu, rose et blanc. Le tirage ne réunit jamais deux missions de même couleur ; les blanches vont avec toutes. Choisies à la main, deux missions de même couleur restent possibles, pour tester.',
 ]
 
 /**

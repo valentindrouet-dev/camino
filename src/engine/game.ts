@@ -324,12 +324,14 @@ export function createGame(config: GameConfig): GameState {
       const seconde = imposee2 ?? rest.shift()
       cardIds = [premiere, seconde, ...rest].filter((id): id is string => !!id).slice(0, count)
     } else {
-      // Dév v2 : jamais deux missions de la même couleur (le blanc n'en est
-      // pas une). Une seconde carte imposée qui contredit la première est
-      // remplacée ; une carte tirée au hasard est la première du paquet
-      // mélangé qui va avec toutes les autres, imposées comprises.
+      // Dév v2 : le hasard ne tire jamais deux missions de la même couleur
+      // (le blanc n'en est pas une) : une carte tirée est la première du
+      // paquet mélangé qui va avec toutes les autres, imposées comprises.
+      // Deux cartes CHOISIES, elles, sont gardées telles quelles, même de
+      // la même couleur : c'est un outil de développement, on doit pouvoir
+      // essayer une paire que la règle interdit.
       const va = (a: string, b: string) => missionsCompatibles(cardById(a)!, cardById(b)!)
-      const imposees = [imposee, imposee2 && (!imposee || va(imposee, imposee2)) ? imposee2 : undefined]
+      const imposees = [imposee, imposee2]
       cardIds = []
       for (let rang = 0; rang < count; rang++) {
         const fixe = imposees[rang]

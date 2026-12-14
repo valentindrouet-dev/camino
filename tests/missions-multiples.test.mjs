@@ -84,14 +84,18 @@ test('règle des couleurs : une carte choisie, l’autre est tirée dans une aut
   }
 })
 
-test('règle des couleurs : deux cartes choisies de la même couleur, la seconde est remplacée', () => {
-  for (let g = 0; g < 40; g++) {
-    const s = partie(`contredite-${g}`, { cardId: 'v2-exact-4', cardId2: 'v2-exact-5' }, V2)
-    assert.equal(s.cardIds[0], 'v2-exact-4')
-    assert.notEqual(s.cardIds[1], 'v2-exact-5')
-    assert.ok(vont(s.cardIds[0], s.cardIds[1]))
+test('règle des couleurs : deux cartes CHOISIES de la même couleur sont gardées (outil de développement)', () => {
+  for (let g = 0; g < 20; g++) {
+    const s = partie(`hors-regle-${g}`, { cardId: 'v2-exact-4', cardId2: 'v2-exact-5' }, V2)
+    assert.deepEqual(s.cardIds, ['v2-exact-4', 'v2-exact-5'])
   }
-  // Une blanche choisie avec n'importe quelle carte, elle, est gardée.
+  assert.equal(E.missionsCompatibles(E.cardById('v2-exact-4'), E.cardById('v2-exact-5')), false, 'la règle, elle, n’a pas changé')
+  // Avec une troisième carte, le hasard respecte toujours la règle face aux deux choisies.
+  for (let g = 0; g < 40; g++) {
+    const s = partie(`hors-regle-3-${g}`, { cardCount: 3, cardId: 'v2-exact-4', cardId2: 'v2-exact-5' }, V2)
+    assert.notEqual(coul(s.cardIds[2]), 'jaune')
+  }
+  // Une blanche choisie avec n'importe quelle carte, évidemment, aussi.
   assert.deepEqual(partie('blanche', { cardId: 'v2-squares', cardId2: 'v2-corners' }, V2).cardIds, ['v2-squares', 'v2-corners'])
 })
 

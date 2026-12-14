@@ -15,6 +15,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.02',
+    date: '2026-12-14',
+    changes: [
+      'Missions Multiples : les deux menus proposent de nouveau toutes les missions, même deux de la même couleur, pour pouvoir tester une paire que la règle interdit. Seule la mission déjà prise dans l’autre menu reste exclue.',
+      'Quand les deux missions choisies sont de la même couleur, une ligne discrète le signale sous les menus : « Deux missions jaunes : le tirage ne les réunirait jamais. Partie possible, hors règle. » La partie se lance avec ces deux cartes.',
+      'Le tirage au hasard, lui, garde la règle des couleurs : une mission tirée n’est jamais de la même couleur qu’une autre, choisie ou tirée.',
+    ],
+  },
+  {
     version: '2.01',
     date: '2026-12-14',
     changes: [
