@@ -10,7 +10,7 @@
  */
 import { gridEffects, quadGrid, quadIndicesOf } from './board.ts'
 import { borderNeighbours, computeZones, scoreSign } from './scoring.ts'
-import type { Board, BoardColor, Color, Ruleset, ScoreBreakdown, Zone } from './types.ts'
+import type { Board, BoardColor, Color, Ruleset, ScoreBreakdown, Side, Zone } from './types.ts'
 import { BLACK, PATH_COLORS } from './types.ts'
 import { COLOR_NAMES } from './scoring.ts'
 
@@ -36,6 +36,17 @@ export interface CardContext {
   /** Seuil choisi pour cette carte, quand elle en demande un (`seuils`). */
   seuil?: number
 }
+
+/**
+ * Ce qu'une carte montre sur le plateau, pour qu'on voie d'où viennent ses
+ * points : le morceau de bord touché par un quart de la bonne couleur, ou un
+ * carré. `points` se pose sur un seul repère par gain — une tuile assortie
+ * peut toucher deux bords, elle ne rapporte qu'une fois.
+ */
+export type Repere =
+  /** Un morceau de bord : les quarts d'une même tuile qui touchent ce côté. */
+  | { genre: 'bord'; quarts: number[]; cote: Side; points?: number }
+  | { genre: 'carre'; quarts: number[]; points: number }
 
 export interface CardResult {
   points: number
@@ -105,6 +116,8 @@ export interface MissionCard {
   /** Carte de Dév v2 : identifiant de la carte de la boîte dont elle dérive. */
   base?: string
   evaluate(ctx: CardContext): CardResult
+  /** Où la carte marque, à dessiner sur le plateau. */
+  reperes?(ctx: CardContext): Repere[]
 }
 
 /** Seuil retenu pour une carte qui en demande un. */
@@ -204,6 +217,67 @@ function squareZones(ctx: CardContext): Zone[] {
       Math.max(...rows) - Math.min(...rows) === 1 && Math.max(...cols) - Math.min(...cols) === 1
     // « au moins 2 tuiles » : un carré aligné sur une seule tuile ne compte pas.
     return carre && z.span >= 2
+  })
+}
+
+/**
+ * Bord de Couleur Identique : pour chaque tuile qui touche un bord de sa
+ * couleur, les morceaux de bord concernés (quart et côté). Le décompte et
+ * les repères dessinés sur le plateau passent tous deux par ici : ils ne
+ * peuvent pas se contredire.
+ *
+ * De quelle couleur est le bord qu'un quart touche ? Si le plateau porte une
+ * bordure — colorée, à quatre couleurs ou multicolore — c'est elle qui
+ * décide, côté par côté. Sinon c'est le cadre imprimé, à la couleur du joueur.
+ */
+function bordsAssortis(ctx: CardContext, exclues: Color[] = []): { quart: number; cote: Side }[][] {
+  const w = ctx.board.size
+  const h = ctx.board.cells.length / w
+  const grille = quadGrid(ctx.board, gridEffects(ctx.ruleset))
+  const defaut = ctx.boardColor as Color | undefined
+  const multi = ctx.board.borders?.kind === 'multi'
+  const coteDe = (id: number): number => (multi ? Math.floor((-id - 1) / 100) : -id - 1)
+  const tuiles: { quart: number; cote: Side }[][] = []
+  for (let i = 0; i < ctx.board.cells.length; i++) {
+    if (!ctx.board.cells[i]) continue
+    const col = i % w
+    const ligne = Math.floor(i / w)
+    // quarts : 0 haut-gauche, 1 haut-droite, 2 bas-droite, 3 bas-gauche
+    const candidats: [number, Side][] = []
+    if (ligne === 0) candidats.push([0, 0], [1, 0])
+    if (col === w - 1) candidats.push([1, 1], [2, 1])
+    if (ligne === h - 1) candidats.push([3, 2], [2, 2])
+    if (col === 0) candidats.push([0, 3], [3, 3])
+    if (!candidats.length) continue
+    const quarts = quadIndicesOf(w, i)
+    const segments: { quart: number; cote: Side }[] = []
+    for (const [k, cote] of candidats) {
+      const quart = quarts[k]
+      const couleur = grille.cells[quart]
+      if (!couleur || exclues.includes(couleur as Color)) continue
+      const bords = borderNeighbours(ctx.board, quart)
+      const duBord = bords.length ? bords.find((b) => coteDe(b.id) === cote)?.color : defaut
+      if (duBord && duBord === couleur) segments.push({ quart, cote })
+    }
+    if (segments.length) tuiles.push(segments)
+  }
+  return tuiles
+}
+
+/**
+ * Repères de Bord de Couleur Identique : un morceau par côté touché, qui
+ * réunit les quarts d'une même tuile ; « +2 » sur le premier morceau de
+ * chaque tuile — une tuile ne compte qu'une fois.
+ */
+function reperesBords(tuiles: { quart: number; cote: Side }[][]): Repere[] {
+  return tuiles.flatMap((segments) => {
+    const cotes = [...new Set(segments.map((s) => s.cote))]
+    return cotes.map((cote, j) => ({
+      genre: 'bord' as const,
+      quarts: segments.filter((s) => s.cote === cote).map((s) => s.quart),
+      cote,
+      ...(j === 0 ? { points: 2 } : {}),
+    }))
   })
 }
 
@@ -368,6 +442,7 @@ export const TOUTES_LES_CARTES: MissionCard[] = [
       const n = squareZones(ctx).length
       return { points: n * 6, detail: plural(n, 'carré') }
     },
+    reperes: (ctx) => squareZones(ctx).map((z) => ({ genre: 'carre' as const, quarts: z.cells, points: 6 })),
   },
   {
     id: 'purple-longest',
@@ -739,40 +814,11 @@ export const TOUTES_LES_CARTES: MissionCard[] = [
       '+2 points par tuile qui touche le bord de votre plateau par un quart de la couleur de ' +
       'ce bord — une tuile d’angle ne compte qu’une fois.',
     evaluate(ctx) {
-      const w = ctx.board.size
-      const h = ctx.board.cells.length / w
-      const grille = quadGrid(ctx.board, gridEffects(ctx.ruleset))
-      /*
-       * De quelle couleur est le bord qu'un quart touche ? Si le plateau porte
-       * une bordure — colorée, à quatre couleurs ou multicolore — c'est elle
-       * qui décide, côté par côté. Sinon c'est le cadre imprimé du plateau,
-       * qui est à la couleur du joueur.
-       */
-      const defaut = ctx.boardColor as Color | undefined
-      const assorti = (quart: number): boolean => {
-        const couleurDuQuart = grille.cells[quart]
-        const bords = borderNeighbours(ctx.board, quart)
-        if (bords.length) return bords.some((b) => b.color === couleurDuQuart)
-        return !!defaut && couleurDuQuart === defaut
-      }
-      let n = 0
-      for (let i = 0; i < ctx.board.cells.length; i++) {
-        if (!ctx.board.cells[i]) continue
-        const col = i % w
-        const ligne = Math.floor(i / w)
-        // quarts : 0 haut-gauche, 1 haut-droite, 2 bas-droite, 3 bas-gauche
-        const contreLeBord: number[] = []
-        if (ligne === 0) contreLeBord.push(0, 1)
-        if (ligne === h - 1) contreLeBord.push(2, 3)
-        if (col === 0) contreLeBord.push(0, 3)
-        if (col === w - 1) contreLeBord.push(1, 2)
-        if (!contreLeBord.length) continue
-        const quarts = quadIndicesOf(w, i)
-        // Une seule fois par tuile : un angle touche deux bords, tant pis.
-        if (contreLeBord.some((q) => assorti(quarts[q]))) n++
-      }
+      // Une seule fois par tuile : un angle touche deux bords, tant pis.
+      const n = bordsAssortis(ctx).length
       return { points: n * 2, detail: plural(n, 'tuile assortie', 'tuiles assorties') }
     },
+    reperes: (ctx) => reperesBords(bordsAssortis(ctx)),
   },
   {
     id: 'sudden-death',
@@ -1122,36 +1168,12 @@ export const CARTES_V2: MissionCard[] = [
   v2('matching-edge', '14', {
     name: 'Bord de Couleur Identique',
     text: '+2 points par tuile qui touche au moins un bord de votre plateau avec une couleur identique.',
+    // Une couleur interdite ne compte pour aucune carte.
     evaluate(ctx) {
-      const w = ctx.board.size
-      const h = ctx.board.cells.length / w
-      const grille = quadGrid(ctx.board, gridEffects(ctx.ruleset))
-      const defaut = ctx.boardColor as Color | undefined
-      const exclues = interdites(ctx)
-      const assorti = (quart: number): boolean => {
-        const couleurDuQuart = grille.cells[quart]
-        // Une couleur interdite ne compte pour aucune carte.
-        if (couleurDuQuart && exclues.includes(couleurDuQuart as Color)) return false
-        const bords = borderNeighbours(ctx.board, quart)
-        if (bords.length) return bords.some((b) => b.color === couleurDuQuart)
-        return !!defaut && couleurDuQuart === defaut
-      }
-      let n = 0
-      for (let i = 0; i < ctx.board.cells.length; i++) {
-        if (!ctx.board.cells[i]) continue
-        const col = i % w
-        const ligne = Math.floor(i / w)
-        const contreLeBord: number[] = []
-        if (ligne === 0) contreLeBord.push(0, 1)
-        if (ligne === h - 1) contreLeBord.push(2, 3)
-        if (col === 0) contreLeBord.push(0, 3)
-        if (col === w - 1) contreLeBord.push(1, 2)
-        if (!contreLeBord.length) continue
-        const quarts = quadIndicesOf(w, i)
-        if (contreLeBord.some((q) => assorti(quarts[q]))) n++
-      }
+      const n = bordsAssortis(ctx, interdites(ctx)).length
       return { points: n * 2, detail: plural(n, 'tuile assortie', 'tuiles assorties') }
     },
+    reperes: (ctx) => reperesBords(bordsAssortis(ctx, interdites(ctx))),
   }),
   v2('secret-color', '15', {
     name: 'Couleur Secrète',

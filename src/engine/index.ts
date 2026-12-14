@@ -7,7 +7,7 @@ import {
   playerCardIds,
   rulesetForPlayer,
 } from './cards.ts'
-import type { MissionCard } from './cards.ts'
+import type { MissionCard, Repere } from './cards.ts'
 import { scoreBoard, scoreSign } from './scoring.ts'
 import type { PlayerScoring } from './scoring.ts'
 import type {
@@ -254,5 +254,37 @@ export function cardResults(
     // Scoring inversé : une mission accomplie coûte ce qu'elle rapportait.
     const points = scoreSign(ruleset) * brut.points || 0
     return [{ card, points, detail: brut.detail, structural: brut.structural, color, axis, seuil }]
+  })
+}
+
+/**
+ * Les repères des missions en jeu pour un joueur : où chacune marque sur son
+ * plateau (morceau de bord assorti, carré…), pour les dessiner. Le signe suit
+ * le scoring, comme les points des cartes.
+ */
+export function reperesMissions(state: GameState, playerId: number): Repere[] {
+  const ids = playerCardIds(state, playerId)
+  const player = state.players.find((p) => p.id === playerId)
+  if (!ids.length || !player) return []
+  const ruleset = rulesetForPlayer(state, playerId)
+  const breakdown = scoreBoard(player.board, ruleset, player)
+  const table = cardTable(state.players, ruleset)
+  const signe = scoreSign(ruleset)
+  return ids.flatMap((id) => {
+    const card = cardById(id)
+    if (!card?.reperes) return []
+    return card
+      .reperes({
+        playerId,
+        board: player.board,
+        boardColor: player.boardColor,
+        breakdown,
+        ruleset,
+        table,
+        color: state.cardColors?.[id],
+        axis: state.cardAxes?.[id],
+        seuil: state.cardSeuils?.[id],
+      })
+      .map((r) => (r.points ? { ...r, points: signe * r.points } : r))
   })
 }

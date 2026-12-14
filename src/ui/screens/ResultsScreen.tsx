@@ -11,6 +11,7 @@ import {
   playerStats,
   signed,
   ranking,
+  reperesMissions,
 } from "../../engine/index.ts";
 import type { Color, GameState } from "../../engine/index.ts";
 import { BoardView } from "../components/BoardView.tsx";
@@ -174,6 +175,7 @@ export function ResultsScreen({
                   frameColor={focused.player.color}
                   showZones
                   forbidden={focused.player.forbiddenColors}
+                  reperes={reperesMissions(state, focused.player.id)}
                 />
               </div>
               <div className="fin-detail-score">

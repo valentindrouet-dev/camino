@@ -15,6 +15,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.03',
+    date: '2026-12-14',
+    changes: [
+      'Bord de Couleur Identique se voit sur le plateau : chaque morceau de bord touché par une tuile de sa couleur est entouré d’un cadre doré, avec « +2 » posé sur le bord. Une tuile qui touche deux côtés a deux cadres, mais un seul « +2 » : elle ne compte qu’une fois.',
+      'Les Carrés se voient aussi : chaque carré qui compte reçoit un contour spécial, blanc et or en pointillés, avec « +6 » au milieu du côté haut. Aucun autre contour du plateau ne lui ressemble.',
+      'Ces repères s’affichent avec les points des zones, pendant la partie et sur le plateau de fin de partie. Ils suivent les bords colorés, à 4 couleurs et multicolores. Les pastilles restent toujours dans le plateau, au-dessus des contours.',
+    ],
+  },
+  {
     version: '2.02',
     date: '2026-12-14',
     changes: [

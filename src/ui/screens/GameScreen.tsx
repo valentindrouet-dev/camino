@@ -13,6 +13,7 @@ import {
   flipTile,
   isBot,
   redrawLastTile,
+  reperesMissions,
   COLOR_NAMES,
   COLOR_TILE_IDS,
   REVERSED_BASE,
@@ -126,6 +127,11 @@ export function GameScreen({ history, onHistory, onFinish, online }: Props) {
   )
   const ruleset = rulesets[viewId]
   const missions = useMemo(() => cardResults(state, viewId), [state, viewId])
+  /** Où les missions marquent sur chaque plateau : bords assortis, carrés… */
+  const reperes = useMemo(
+    () => state.players.map((p) => reperesMissions(state, p.id)),
+    [state],
+  )
 
   /** Dernière case jouée par chaque joueur (option « Dernière tuile posée »). */
   const lastPlacedBy = useMemo(() => {
@@ -739,6 +745,7 @@ export function GameScreen({ history, onHistory, onFinish, online }: Props) {
                     onPlace={play}
                     forbidden={p.forbiddenColors}
                     evaluer={evaluerPour(p.id)}
+                    reperes={reperes[i]}
                   />
                 </figure>
               )
@@ -763,6 +770,7 @@ export function GameScreen({ history, onHistory, onFinish, online }: Props) {
                 forbidden={viewed.forbiddenColors}
                 flash={flash}
                 evaluer={evaluerPour(viewed.id)}
+                reperes={reperes[viewId]}
               />
             </div>
 

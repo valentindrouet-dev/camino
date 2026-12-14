@@ -23,7 +23,7 @@ import {
   tileQuads,
   zoneLabel,
 } from '../../engine/index.ts'
-import type { Board, Color, Rotation, Ruleset, Zone } from '../../engine/index.ts'
+import type { Board, Color, Repere, Rotation, Ruleset, Zone } from '../../engine/index.ts'
 import { IridescentDefs, quadFill, Sheen } from './Iridescent.tsx'
 import { CloverMark, CrystalMark, DyeMark, FaultMark, WindmillMark } from './TileMarks.tsx'
 
@@ -87,6 +87,11 @@ interface Props {
    * représentent le plateau de personne en particulier.
    */
   evaluer?: (board: Board) => number
+  /**
+   * Où les missions en jeu marquent sur ce plateau : bords assortis, carrés…
+   * Dessinés avec les points des zones, quand ils sont visibles.
+   */
+  reperes?: Repere[]
 }
 
 export function BoardView({
@@ -104,6 +109,7 @@ export function BoardView({
   forbidden,
   flash = null,
   evaluer,
+  reperes,
 }: Props) {
   const [hover, setHover] = useState<number | null>(null)
   const [hoverZone, setHoverZone] = useState<number | null>(null)
@@ -678,6 +684,11 @@ export function BoardView({
               />
             ) : null,
           )}
+
+      {/* missions : les morceaux de bord assortis, les carrés, puis leurs points */}
+      {!compact && showZones && reperes?.length ? (
+        <ReperesMissions reperes={reperes} n={n} bw={bw} largeur={side} hauteur={sideH} />
+      ) : null}
 
       {/* bonus des groupes d'étoiles : dessinés en dernier, toujours lisibles */}
       {!compact &&
@@ -1328,6 +1339,113 @@ function ZoneBadge({
       >
         {label}
       </text>
+    </g>
+  )
+}
+
+/** Couleur des repères de mission : l'or des cartes, lisible sur toutes les tuiles. */
+const OR_MISSION = '#FFC93C'
+
+/** Pastille de points d'une mission : sombre, chiffre doré, lisible sur tout cadre. */
+function PastilleMission({ cx, cy, points }: { cx: number; cy: number; points: number }) {
+  const label = signed(points)
+  const w = label.length <= 2 ? 26 : 32
+  return (
+    <g className="pastille-mission">
+      <rect x={cx - w / 2} y={cy - 9} width={w} height={18} rx={9} fill="#2b2118" stroke="#FFFFFF" strokeWidth="1.5" />
+      <text x={cx} y={cy + 4.2} textAnchor="middle" fontSize="12" fontWeight="800" fill={OR_MISSION}>
+        {label}
+      </text>
+    </g>
+  )
+}
+
+/** Le rectangle qui enferme des quarts du plateau. */
+function boiteDesQuarts(quarts: number[], n: number, bw: number) {
+  const coins = quarts.map((q) => quadXY(q, n, bw))
+  const x0 = Math.min(...coins.map((c) => c.x))
+  const y0 = Math.min(...coins.map((c) => c.y))
+  return {
+    x0,
+    y0,
+    x1: Math.max(...coins.map((c) => c.x)) + QUAD,
+    y1: Math.max(...coins.map((c) => c.y)) + QUAD,
+  }
+}
+
+/**
+ * Où les missions marquent, dessiné sur le plateau :
+ *  - Bord de Couleur Identique : le morceau de bord touché par une tuile de
+ *    sa couleur est entouré d'un cadre doré, qui prend le bout de la tuile et
+ *    le cadre du plateau, avec « +2 » posé sur le bord ;
+ *  - Les Carrés : un double contour — blanc, puis or en pointillés — autour
+ *    du carré, et « +6 » au milieu de son côté haut. Rien d'autre sur le
+ *    plateau ne se dessine ainsi : on ne le confond pas avec un chemin.
+ * Les pastilles passent en dernier, gardées dans le plateau : aucun contour
+ * ne les recouvre, aucun bord ne les coupe.
+ */
+function ReperesMissions({
+  reperes,
+  n,
+  bw,
+  largeur,
+  hauteur,
+}: {
+  reperes: Repere[]
+  n: number
+  bw: number
+  largeur: number
+  hauteur: number
+}) {
+  const pastilles: { cx: number; cy: number; points: number }[] = []
+  // Du bout de la tuile jusqu'au bord : le séparateur, puis le cadre (ou la couronne).
+  const cadre = bw || PAD
+  const dehors = GAP + cadre - 3
+  const dedans = 12
+  const formes = reperes.map((r, i) => {
+    const { x0, y0, x1, y1 } = boiteDesQuarts(r.quarts, n, bw)
+    if (r.genre === 'carre') {
+      const props = { x: x0 - 5, y: y0 - 5, width: x1 - x0 + 10, height: y1 - y0 + 10, rx: 10, fill: 'none' }
+      pastilles.push({ cx: (x0 + x1) / 2, cy: y0 - 5, points: r.points })
+      return (
+        <g key={i}>
+          <rect {...props} stroke="#00000055" strokeWidth="8" />
+          <rect {...props} stroke="#FFFFFF" strokeWidth="5" />
+          <rect {...props} stroke={OR_MISSION} strokeWidth="3" strokeDasharray="9 6" strokeLinecap="round" />
+        </g>
+      )
+    }
+    const ep = dehors + dedans
+    const b =
+      r.cote === 0
+        ? { x: x0 + 3, y: y0 - dehors, w: x1 - x0 - 6, h: ep, cx: (x0 + x1) / 2, cy: y0 - GAP - cadre / 2 }
+        : r.cote === 1
+          ? { x: x1 - dedans, y: y0 + 3, w: ep, h: y1 - y0 - 6, cx: x1 + GAP + cadre / 2, cy: (y0 + y1) / 2 }
+          : r.cote === 2
+            ? { x: x0 + 3, y: y1 - dedans, w: x1 - x0 - 6, h: ep, cx: (x0 + x1) / 2, cy: y1 + GAP + cadre / 2 }
+            : { x: x0 - dehors, y: y0 + 3, w: ep, h: y1 - y0 - 6, cx: x0 - GAP - cadre / 2, cy: (y0 + y1) / 2 }
+    if (r.points) pastilles.push({ cx: b.cx, cy: b.cy, points: r.points })
+    return (
+      <g key={i}>
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={7} fill="none" stroke="#00000055" strokeWidth="6" />
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={7} fill={`${OR_MISSION}33`} stroke={OR_MISSION} strokeWidth="3" />
+      </g>
+    )
+  })
+  return (
+    <g className="reperes-missions" pointerEvents="none">
+      {formes}
+      {pastilles.map((p, i) => {
+        const demi = signed(p.points).length <= 2 ? 13 : 16
+        return (
+          <PastilleMission
+            key={`p${i}`}
+            cx={Math.max(demi + 2, Math.min(p.cx, largeur - demi - 2))}
+            cy={Math.max(11, Math.min(p.cy, hauteur - 11))}
+            points={p.points}
+          />
+        )
+      })}
     </g>
   )
 }
