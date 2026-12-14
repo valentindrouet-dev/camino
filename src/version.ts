@@ -15,6 +15,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.04',
+    date: '2026-12-14',
+    changes: [
+      'Les Carrés : le contour en pointillés est remplacé par un trait doré plein, cerné de sombre, sans remplissage pour garder les couleurs des tuiles exactes. Le « +6 » reste au milieu du côté haut.',
+      'Bord de Couleur Identique : plus de cadre autour du bord, seulement la pastille « +2 », posée sur le bord en face de la tuile qui le touche. Une pastille par tuile.',
+    ],
+  },
+  {
     version: '2.03',
     date: '2026-12-14',
     changes: [
