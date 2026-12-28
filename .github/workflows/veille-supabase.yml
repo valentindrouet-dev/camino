@@ -1,0 +1,29 @@
+name: Garder Supabase éveillé
+
+# L'offre gratuite de Supabase met le projet en pause après 7 jours sans
+# activité dans la base. Une écriture par jour suffit à l'éviter, et laisse
+# six jours de marge si GitHub saute un passage (il ne garantit pas l'heure).
+#
+# Limite connue : sur un dépôt public, GitHub suspend les tâches programmées
+# après 60 jours sans aucun commit. Le moindre commit remet le compteur à
+# zéro ; sinon, onglet Actions → ce workflow → « Enable workflow ».
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Écrire la date du jour dans la base
+        run: node --experimental-strip-types scripts/veille-supabase.mjs
